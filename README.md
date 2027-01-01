@@ -23,9 +23,9 @@ Google sign-in is powered by Supabase Auth; there is no ChatGPT account requirem
 4. Keep the Supabase project's OAuth callback URL registered in the Google Auth Platform.
    In Google OAuth client settings, add the exact Vercel origin to Authorized JavaScript origins.
    The Google provider must already be enabled in Supabase. Google credentials stay there.
-5. **Before students use the site**, inspect the hosted schema and approve/apply the pending
-   migration in `supabase/migrations`. Do not apply it blindly to an existing schema.
-   It creates new tables and row-level access policies for Supabase Auth UUIDs.
+5. For the designated production project, the attendance migration has been applied and verified.
+   For a different Supabase project, inspect its hosted schema and approve the migration before
+   applying it. It creates new tables and row-level access policies for Supabase Auth UUIDs.
 6. Test a Google sign-in, complete a student profile, save attendance, sign out, sign in again,
    and verify that another account cannot access the first account's records.
 
@@ -48,4 +48,4 @@ publishable key. Run `npm run dev`. Use `npm test`, `npm run typecheck` and `npm
 The Google OAuth provider is configured on the Supabase dashboard. Keep the actual client
 secret in the Dashboard; do not commit it or send it to chat.
 After the deployment URL is known, configure the specific site and callback URLs.
-The SQL migration is pending approval; it has not been applied to the hosted project.
+The SQL migration `20270101032324_slotwise_google_attendance.sql` was applied to the designated hosted project (ref `pmxmiaegkekzhphcsnil`) using the authorized Supabase connector. Its filename matches the recorded remote migration version. No student data was migrated from the previous private Site. Verify the full sign-in and attendance workflow before inviting students.
