@@ -1,11 +1,13 @@
 export const TOUR_STEPS=[
-  {id:'totals',title:'First, enter your slots',description:'Copy your total attended and assigned slots from the university portal. Include everything recorded up to today.'},
-  {id:'current',title:'Know where you stand',description:'Your current attendance updates instantly: slots attended divided by slots assigned, multiplied by 100.'},
-  {id:'leaves',title:'Plan your days off',description:'Choose Select Leaves, then tap the dates you will be absent. Red dates count as 8 missed slots. Sundays and university holidays are excluded.'},
-  {id:'end',title:'Pick your end date',description:'Switch to Select End Date. Choose the final date for your forecast on the same calendar. The purple date is included in your prediction.'},
-  {id:'prediction',title:'See your future attendance',description:'This is your projected percentage if you attend the remaining working days, except your selected leaves. Hover over a calendar date for a temporary what-if preview.'},
-  {id:'save',title:'Keep your plan for next time',description:'Save your attendance plan to your account. Your totals, leave dates and end date will be waiting when you sign in again.'},
+  {id:'totals',title:'Start with your slots',description:'Enter the attended and assigned totals from your university portal.',accent:'violet'},
+  {id:'current',title:'Your attendance, live',description:'Your current percentage updates as soon as you enter both totals.',accent:'mint'},
+  {id:'leaves',title:'Taking a day off?',description:'Select Leaves, then tap your days off. Each leave counts as 8 missed slots; Sundays and holidays are skipped.',accent:'rose'},
+  {id:'end',title:'Choose your horizon',description:'Select End Date, then pick the last day to include in your forecast.',accent:'purple'},
+  {id:'prediction',title:'Peek into your future',description:'See your projected percentage. Hover over dates to preview changes before selecting.',accent:'blue'},
+  {id:'save',title:'Save it, come back anytime',description:'Save your plan to your account so it is ready on your next login.',accent:'aqua'},
+  {id:'calendar',title:'Your campus calendar',description:'Hover or tap the date in the header to see the calendar, holidays and campus events.',accent:'amber'},
 ] as const;
+export type TourStepId=typeof TOUR_STEPS[number]['id'];
 export function tourStorageKey(accountId:string){return `slotwise-tour-v1-${accountId}`}
 export type TourRect={left:number;top:number;right:number;bottom:number};
 export function spotlightRect(rect:TourRect,width:number,height:number,pad=9):TourRect{

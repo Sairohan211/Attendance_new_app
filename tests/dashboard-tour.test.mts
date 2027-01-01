@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TOUR_STEPS, spotlightRect, tourCardPosition, tourStorageKey } from '../lib/dashboard-tour.ts';
 
-test('six unique steps and per-account preference storage',()=>{
-  assert.equal(TOUR_STEPS.length,6);
-  assert.equal(new Set(TOUR_STEPS.map(s=>s.id)).size,6);
+test('seven unique steps and per-account preference storage',()=>{
+  assert.equal(TOUR_STEPS.length,7);
+  assert.equal(new Set(TOUR_STEPS.map(s=>s.id)).size,7);
+  assert.ok(TOUR_STEPS.some(s=>s.id==='calendar'));
   assert.notEqual(tourStorageKey('student-a'),tourStorageKey('student-b'));
 });
 test('spotlight is confined to the viewport with integer boundaries',()=>{
