@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "./server";
 
-export type StudentAccount={userId:string;email:string;fullName:string|null};
+export type StudentAccount={userId:string;email:string;fullName:string|null;tourCompleted:boolean};
 export async function getAccount(client?:SupabaseClient) {
   const supabase=client||await createSupabaseServerClient();
   // getUser verifies the session against the Auth server. Never trust client
@@ -13,6 +13,6 @@ export async function getAccount(client?:SupabaseClient) {
   const metadata=identity.identity_data;
   const name=metadata?.full_name??metadata?.name;
   const clean=typeof name==="string"?name.trim():"";
-  const account:StudentAccount={userId:user.id,email:user.email,fullName:clean.length>=2&&clean.length<=100?clean:null};
+  const account:StudentAccount={userId:user.id,email:user.email,fullName:clean.length>=2&&clean.length<=100?clean:null,tourCompleted:user.user_metadata?.slotwise_tour_completed_v1===true};
   return {supabase,account};
 }

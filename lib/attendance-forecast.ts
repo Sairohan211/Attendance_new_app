@@ -3,6 +3,8 @@ export type Counts = { attended: number; assigned: number };
 export type Holiday = { date: string; name: string };
 // Populate with the NIAT holiday list after the university confirms the dates.
 export const UNIVERSITY_HOLIDAYS: readonly Holiday[] = [];
+// Campus events are informational only. Add confirmed dates here, without changing attendance calculations.
+export const UNIVERSITY_EVENTS: readonly Holiday[] = [];
 export const dateKey = (date: Date) => date.toISOString().slice(0, 10);
 export const dateObject = (date: string) => new Date(`${date}T12:00:00Z`);
 export function validDate(date: unknown): date is string {

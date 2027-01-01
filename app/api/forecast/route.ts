@@ -18,7 +18,7 @@ async function accountWithProfile(){
 export async function GET(){
  try{const {account,supabase,complete}=await accountWithProfile();if(!account)return reply({error:'Please sign in.'},401);if(!complete)return reply({error:'Complete your student profile first.'},403);
  const {data,error}=await supabase.from('slotwise_forecast_plans').select('attended_slots,assigned_slots,as_of,end_date,leave_dates').eq('user_id',account.userId).maybeSingle<Row>();
- if(error)throw error;return reply({plan:data?toPlan(data):null});
+ if(error)throw error;return reply({plan:data?toPlan(data):null,tourCompleted:account.tourCompleted,tourAccountId:account.userId});
  }catch{console.error('Forecast load failed');return reply({error:'Unable to load your saved attendance plan. Please try again.'},503);}
 }
 export async function PUT(request:Request){
