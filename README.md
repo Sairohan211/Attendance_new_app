@@ -1,0 +1,51 @@
+# Slotwise — Student Attendance
+
+A Vercel-ready Next.js version of the Slotwise university attendance calculator.
+Google sign-in is powered by Supabase Auth; there is no ChatGPT account requirement.
+
+## Features
+- Google name and email, verified on the server; manual name fallback only when absent.
+- NIAT ID prefix: N25 = Senior, N26 = Junior. Animated glass selection.
+- Separate required hall number.
+- Monday–Saturday, eight slots a day (present/absent/no class).
+- Daily history, cumulative attendance, editable target, starting totals and CSV export.
+- Secure student-specific records and an administrator-only Supabase summary view.
+
+## Vercel deployment
+1. Import this GitHub repository into Vercel as a Next.js project.
+2. In Vercel project Settings → Environment Variables, add:
+   - `NEXT_PUBLIC_SUPABASE_URL` = your project URL
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = your project publishable key
+   No Supabase service-role key, database password or Google client secret is needed in this application.
+3. After confirming the Vercel deployment URL, configure it as the Supabase Auth Site URL.
+   Add the exact `https://YOUR-VERCEL-DOMAIN/auth/callback` to Supabase Auth Redirect URLs.
+   For local testing add `http://localhost:3000/auth/callback`.
+4. Keep the Supabase project's OAuth callback URL registered in the Google Auth Platform.
+   In Google OAuth client settings, add the exact Vercel origin to Authorized JavaScript origins.
+   The Google provider must already be enabled in Supabase. Google credentials stay there.
+5. **Before students use the site**, inspect the hosted schema and approve/apply the pending
+   migration in `supabase/migrations`. Do not apply it blindly to an existing schema.
+   It creates new tables and row-level access policies for Supabase Auth UUIDs.
+6. Test a Google sign-in, complete a student profile, save attendance, sign out, sign in again,
+   and verify that another account cannot access the first account's records.
+
+## Local development
+Install dependencies with `npm ci`, copy `.env.example` to `.env.local` and fill in the
+publishable key. Run `npm run dev`. Use `npm test`, `npm run typecheck` and `npm run build` to verify.
+
+## Database and existing records
+- `slotwise_student_profiles`: Google-linked profile, NIAT ID, cohort, hall number and preferences.
+- `slotwise_attendance_records`: one record per user and class date.
+- `slotwise_attendance_summary`: administrator-only calculated view with overall percentage,
+  latest date/slots/daily percentage and latest submission time.
+- RLS enforces ownership via `auth.uid()`; no anonymous read or write access.
+- This is a separate standalone codebase. The previous private Site and D1 database are not
+  deleted or modified. Existing D1 records need an explicit, verified migration to new Supabase
+  Auth UUIDs before any production cutover; matching by unverified input is not safe.
+- Do not commit real student data, access tokens, environment files, or secrets.
+
+## Supabase configuration
+The Google OAuth provider is configured on the Supabase dashboard. Keep the actual client
+secret in the Dashboard; do not commit it or send it to chat.
+After the deployment URL is known, configure the specific site and callback URLs.
+The SQL migration is pending approval; it has not been applied to the hosted project.
