@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/student-profile.test.mts"
+    "test": "node --experimental-strip-types --test tests/student-profile.test.mts tests/attendance-forecast.test.mts tests/forecast-plan.test.mts tests/request-origin.test.mts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.8.0",

@@ -1,0 +1,27 @@
+"use client";
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, Check, Flag, X } from 'lucide-react';
+import { addDays, dateKey, dateObject, formatDate, isSunday, type CalendarMode, type Holiday } from '../lib/attendance-forecast';
+
+type Props = { mode:CalendarMode; asOf:string; maxDate:string; end:string; leaves:string[]; holidays:readonly Holiday[]; onSelect:(date:string)=>void; onPreview:(date:string|null)=>void };
+const monthStart = (date:string) => `${date.slice(0,7)}-01`;
+const moveMonth = (date:string, offset:number) => { const d=dateObject(date); d.setUTCMonth(d.getUTCMonth()+offset); return dateKey(d); };
+export function ForecastCalendar({ mode,asOf,maxDate,end,leaves,holidays,onSelect,onPreview }:Props) {
+  const min=mode==='leave'?addDays(asOf,1):asOf;
+  const [month,setMonth]=useState(monthStart(end||asOf));
+  const [direction,setDirection]=useState(1);
+  const offset=(dateObject(month).getUTCDay()+6)%7;
+  const n=dateObject(addDays(moveMonth(month,1),-1)).getUTCDate();
+  const slots=Array.from({length:Math.ceil((offset+n)/7)*7},(_,i)=>i<offset||i>=offset+n?null:addDays(month,i-offset));
+  function navigate(delta:number){onPreview(null);setDirection(delta);setMonth(moveMonth(month,delta))}
+  return <div className="forecast-calendar" aria-label="Attendance planning calendar" data-mode={mode}>
+    <div className="fc-header"><button type="button" className="icon-button" aria-label="Previous month" disabled={month<=monthStart(min)} onClick={()=>navigate(-1)}><ChevronLeft size={19}/></button><strong key={month} aria-live="polite">{formatDate(month,{month:'long',year:'numeric'})}</strong><button type="button" className="icon-button" aria-label="Next month" disabled={month>=monthStart(maxDate)} onClick={()=>navigate(1)}><ChevronRight size={19}/></button></div>
+    <div className="fc-grid fc-weekdays"><div className="fc-weekday">Mon</div><div className="fc-weekday">Tue</div><div className="fc-weekday">Wed</div><div className="fc-weekday">Thu</div><div className="fc-weekday">Fri</div><div className="fc-weekday">Sat</div><div className="fc-weekday sunday-label">Sun</div></div>
+    <div className="fc-grid fc-dates" key={month} data-direction={direction}>
+      {slots.map((date,i)=>{if(!date)return <div key={`blank-${i}`} className="fc-blank"/>;const holiday=holidays.find(h=>h.date===date);const sunday=isSunday(date);const leave=leaves.includes(date)&&!sunday&&!holiday;const isEnd=date===end;const unavailable=date<min||date>maxDate||(mode==='leave'&&(sunday||!!holiday));const within=!!end&&date>asOf&&date<=end;
+        const status=[holiday?holiday.name:sunday?'Sunday':leave?'Leave':date===asOf?'Today':'Working day',isEnd?'End date':''].filter(Boolean).join(', ');
+        return <button key={date} type="button" aria-label={`${formatDate(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} — ${status}`} aria-pressed={mode==='leave'?leave:isEnd} disabled={unavailable} className={['fc-day',sunday?'fc-sunday':'',holiday?'fc-holiday':'',leave?'fc-leave':'',isEnd?'fc-end':'',leave&&isEnd?'fc-both':'',within?'fc-in-range':'',date===asOf?'fc-today':''].join(' ')} onPointerEnter={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')onPreview(date)}} onPointerLeave={()=>onPreview(null)} onFocus={()=>onPreview(date)} onBlur={()=>onPreview(null)} onClick={()=>{onPreview(null);onSelect(date)}}><span>{dateObject(date).getUTCDate()}</span>{isEnd?<Flag size={12} className="fc-date-marker"/>:leave?<X size={11} className="fc-date-marker"/>:holiday?<i/>:null}{isEnd&&leave&&<X size={10} className="fc-leave-marker"/>}</button>;
+      })}
+    </div>
+  </div>;
+}

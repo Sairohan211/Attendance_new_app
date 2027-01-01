@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./forecast-base.css";
+import "./forecast-glass.css";
 export const metadata: Metadata = {
   title: "Slotwise — Student Attendance",
   description: "Your university attendance, one slot at a time.",

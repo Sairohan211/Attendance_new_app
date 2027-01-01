@@ -1,3 +1,4 @@
+import { sameOriginMutation } from "../../../lib/request-origin";
 import { getAccount, type StudentAccount } from "../../../lib/supabase/account";
 import { createAttendanceStore, type AttendanceStore } from "../../../db/attendance";
 import { getStudentCategory, normalizeNiatId, isValidNiatId, isValidHallNumber } from "../../../lib/student-profile";
@@ -25,8 +26,7 @@ export async function GET() {
   try {return reply(await loadAccount(createAttendanceStore(supabase),user));} catch(e) {console.error("Attendance load failed");return reply({error:"Unable to load your attendance. Please try again."},503);}
 }
 export async function PUT(request: Request) {
-  const origin=request.headers.get("origin");
-  if((origin&&origin!==new URL(request.url).origin)||request.headers.get("sec-fetch-site")==="cross-site")return reply({error:"Forbidden."},403);
+  if(!sameOriginMutation(request))return reply({error:"Forbidden."},403);
   const {account:user,supabase}=await getAccount();
   if(!user) return reply({error:"Please sign in to save your attendance."},401);
   if(!request.headers.get("content-type")?.includes("application/json")) return reply({error:"Invalid request."},415);
