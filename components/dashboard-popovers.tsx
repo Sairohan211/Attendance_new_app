@@ -1,20 +1,22 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Info, CalendarCheck, Flag, Sparkles, RotateCcw } from 'lucide-react';
 import { addDays, dateKey, dateObject, formatDate, isSunday, UNIVERSITY_HOLIDAYS, UNIVERSITY_EVENTS } from '../lib/attendance-forecast';
 
-function useDismissablePopover(){
+function useDismissablePopover(extra?:RefObject<HTMLDivElement|null>){
   const [open,setOpen]=useState(false);
   const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const cancel=()=>{if(timer.current){clearTimeout(timer.current);timer.current=null}};
-  const close=()=>{cancel();if(root.current?.contains(document.activeElement)&&document.activeElement!==trigger.current)trigger.current?.focus({preventScroll:true});setOpen(false)};
+  const contains=(node:Node|null)=>!!(root.current?.contains(node)||extra?.current?.contains(node));
+  const close=()=>{cancel();if(contains(document.activeElement)&&document.activeElement!==trigger.current)trigger.current?.focus({preventScroll:true});setOpen(false)};
   const leave=(delay=280)=>{cancel();timer.current=setTimeout(()=>{
     // Do not dismiss a keyboard user's focused controls.
-    if(!root.current?.querySelector(':focus-visible'))close();
+    if(!root.current?.querySelector(':focus-visible')&&!extra?.current?.querySelector(':focus-visible'))close();
   },delay)};
   useEffect(()=>{
     if(!open)return;
-    function outside(e:PointerEvent){if(!root.current?.contains(e.target as Node)){close()}}
+    function outside(e:PointerEvent){if(!contains(e.target as Node)){close()}}
     function key(e:KeyboardEvent){if(e.key==='Escape'){close();trigger.current?.focus({preventScroll:true})}}
     document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);
     return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);cancel()}
@@ -26,30 +28,47 @@ function useDismissablePopover(){
 const monthStart=(date:string)=>`${date.slice(0,7)}-01`;
 function moveMonth(date:string,delta:number){const d=dateObject(date);d.setUTCMonth(d.getUTCMonth()+delta);return dateKey(d)}
 export function HeaderCalendar({today}:{today:string}){
-  const p=useDismissablePopover(),id=useId();
   const positioner=useRef<HTMLDivElement>(null);
+  const p=useDismissablePopover(positioner),id=useId();
+  const [portalHost,setPortalHost]=useState<HTMLElement|null>(null);
   const openedByHover=useRef(false);
-  // Measure the button and the untransformed calendar shell. The closing
-  // transform is its exact inverse, so the card folds back into the same pill.
+  const measureCalendar=useRef<()=>void>(()=>{});
+  // The calendar lives outside the blurred navbar so its own backdrop samples
+  // the dashboard, rather than only the navbar's backdrop-filter layer.
   useLayoutEffect(()=>{
-    const button=p.trigger.current, shell=positioner.current;
+    setPortalHost(p.root.current?.closest<HTMLElement>('.glass-experience')??null);
+  },[]);
+  useLayoutEffect(()=>{
+    if(!portalHost)return;
+    const button=p.trigger.current,shell=positioner.current;
     if(!button||!shell)return;
     function measure(){
       if(!button||!shell)return;
-      const anchor=button.getBoundingClientRect(), panel=shell.getBoundingClientRect();
-      if(!panel.width||!panel.height)return;
-      shell.style.setProperty('--calendar-x',`${anchor.left-panel.left}px`);
-      shell.style.setProperty('--calendar-y',`${anchor.top-panel.top}px`);
-      shell.style.setProperty('--calendar-scale-x',String(anchor.width/panel.width));
-      shell.style.setProperty('--calendar-scale-y',String(anchor.height/panel.height));
+      const anchor=button.getBoundingClientRect();
+      const viewport=document.documentElement.clientWidth;
+      const width=shell.getBoundingClientRect().width;
+      const left=Math.max(12,Math.min(anchor.right-width,viewport-width-12));
+      const top=Math.max(12,anchor.bottom+10);
+      shell.style.setProperty('--calendar-left',`${left}px`);
+      shell.style.setProperty('--calendar-top',`${top}px`);
+      shell.style.setProperty('--calendar-max-height',`${Math.max(140,window.innerHeight-top-12)}px`);
+      shell.style.setProperty('--calendar-x',`${anchor.left-left}px`);
+      shell.style.setProperty('--calendar-y',`${anchor.top-top}px`);
+      shell.style.setProperty('--calendar-anchor-width',`${anchor.width}px`);
+      shell.style.setProperty('--calendar-anchor-height',`${anchor.height}px`);
+      shell.style.setProperty('--calendar-clip-left',`${Math.max(0,anchor.left-left)}px`);
+      shell.style.setProperty('--calendar-clip-right',`${Math.max(0,left+width-anchor.right)}px`);
+      if(anchor.bottom<0||anchor.top>window.innerHeight)p.close();
     }
+    measureCalendar.current=measure;
     measure();
     const observer=new ResizeObserver(measure);
     observer.observe(button);observer.observe(shell);
     if(p.root.current)observer.observe(p.root.current);
     window.addEventListener('resize',measure);
-    return()=>{observer.disconnect();window.removeEventListener('resize',measure)};
-  },[]);
+    window.addEventListener('scroll',measure,{passive:true});
+    return()=>{measureCalendar.current=()=>{};observer.disconnect();window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure)};
+  },[portalHost]);
   useEffect(()=>{if(!p.open)openedByHover.current=false},[p.open]);
   const [month,setMonth]=useState(monthStart(today));
   const [direction,setDirection]=useState(1);
@@ -60,12 +79,13 @@ export function HeaderCalendar({today}:{today:string}){
   const navigate=(delta:number)=>{setDirection(delta);setMonth(m=>moveMonth(m,delta))};
   function openCalendar(fromHover:boolean){
     p.cancel();
-    if(!p.open){openedByHover.current=fromHover;setMonth(monthStart(today));p.setOpen(true)}
+    if(!p.open){measureCalendar.current();openedByHover.current=fromHover;setMonth(monthStart(today));p.setOpen(true)}
   }
-  return <div className="header-calendar popover-anchor" ref={p.root} onPointerEnter={p.cancel} onPointerLeave={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')p.leave(180)}}>
-    <button type="button" className="header-calendar-trigger" ref={p.trigger} aria-label={`Calendar, ${formatDate(today,{day:'numeric',month:'long',year:'numeric'})}`} aria-expanded={p.open} aria-controls={id} onPointerEnter={e=>{if(e.pointerType==='mouse'||(e.pointerType==='pen'&&e.buttons===0))openCalendar(true)}} onClick={e=>{p.cancel();if(!p.open)openCalendar(false);else if(openedByHover.current&&e.detail>0)openedByHover.current=false;else p.close()}}><CalendarDays size={19}/><span>{formatDate(today,{day:'numeric',month:'short',year:'numeric'})}</span><ChevronDown className="header-date-chevron" size={15}/></button>
-    <div ref={positioner} className="header-calendar-positioner" data-open={p.open}>
-      <div id={id} className="dashboard-popover header-calendar-popover" data-open={p.open} aria-hidden={!p.open} inert={!p.open}>
+  return <div className="header-calendar popover-anchor" ref={p.root} onPointerEnter={p.cancel} onPointerLeave={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')p.leave(210)}}>
+    <button type="button" className="header-calendar-trigger" ref={p.trigger} aria-label={`Calendar, ${formatDate(today,{day:'numeric',month:'long',year:'numeric'})}`} aria-expanded={p.open} aria-controls={id} onPointerEnter={e=>{if(e.pointerType==='mouse'||(e.pointerType==='pen'&&e.buttons===0))openCalendar(true)}} onKeyDown={e=>{if(e.key==='Tab'&&!e.shiftKey&&p.open){const first=positioner.current?.querySelector<HTMLButtonElement>('.hc-today-link');if(first){e.preventDefault();first.focus({preventScroll:true})}}}} onClick={e=>{p.cancel();if(!p.open)openCalendar(false);else if(openedByHover.current&&e.detail>0)openedByHover.current=false;else p.close()}}><CalendarDays size={19}/><span>{formatDate(today,{day:'numeric',month:'short',year:'numeric'})}</span><ChevronDown className="header-date-chevron" size={15}/></button>
+    {portalHost&&createPortal(<div ref={positioner} className="header-calendar-positioner" data-open={p.open} onPointerEnter={p.cancel} onPointerLeave={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')p.leave(210)}}>
+      <div className="header-calendar-glass" aria-hidden="true"><span className="calendar-glass-sheen"/></div>
+      <div id={id} className="header-calendar-popover" data-open={p.open} aria-hidden={!p.open} inert={!p.open}>
       <div className="header-calendar-content">
       <div className="hc-title"><span><CalendarCheck size={17}/> University calendar</span><button type="button" onClick={()=>{setDirection(1);setMonth(monthStart(today))}} className="hc-today-link">Today</button></div>
       <div className="hc-navigation"><button type="button" className="hc-nav" aria-label="Previous calendar month" disabled={month<='1900-01-01'} onClick={()=>navigate(-1)}><ChevronLeft size={18}/></button><strong aria-live="polite">{formatDate(month,{month:'long',year:'numeric'})}</strong><button type="button" className="hc-nav" aria-label="Next calendar month" disabled={month>='2199-12-01'} onClick={()=>navigate(1)}><ChevronRight size={18}/></button></div>
@@ -77,7 +97,7 @@ export function HeaderCalendar({today}:{today:string}){
       <div className="hc-events">{entries.length?<ul>{entries.map((h,i)=><li key={`${h.date}-${i}`}><i className={h.kind==='holiday'?'hc-holiday-dot':'hc-event-dot'}/><span>{formatDate(h.date,{day:'numeric',month:'short'})}</span><strong>{h.name}</strong></li>)}</ul>:<p>No holidays or events listed this month.</p>}</div>
       </div>
       </div>
-    </div>
+    </div>,portalHost)}
   </div>
 }
 export function PlanningHelp({onReplay}:{onReplay:()=>void}){
