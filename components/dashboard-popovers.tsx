@@ -2,7 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Info, CalendarCheck, Flag, Sparkles, RotateCcw } from 'lucide-react';
-import { CalendarDateDetails } from './calendar-date-details';
+import { CalendarDateDetails, CampusIcon, CampusMarkers, campusRange } from './calendar-date-details';
 import { addDays, dateKey, dateObject, formatDate, isSunday, CAMPUS_SCHEDULE, campusEntries, periodLabel } from '../lib/attendance-forecast';
 
 function useDismissablePopover(extra?:RefObject<HTMLDivElement|null>){
@@ -47,6 +47,7 @@ export function HeaderCalendar({today}:{today:string}){
       if(!button||!shell)return;
       const anchor=button.getBoundingClientRect();
       const viewport=document.documentElement.clientWidth;
+      shell.style.setProperty('--calendar-available-width',`${Math.max(0,viewport-24)}px`);
       const width=shell.getBoundingClientRect().width;
       const left=Math.max(12,Math.min(anchor.right-width,viewport-width-12));
       const top=Math.max(12,anchor.bottom+10);
@@ -89,21 +90,26 @@ export function HeaderCalendar({today}:{today:string}){
       <div className="header-calendar-glass" aria-hidden="true"><span className="calendar-glass-sheen"/></div>
       <div id={id} className="header-calendar-popover" data-open={p.open} aria-hidden={!p.open} inert={!p.open}>
       <div className="header-calendar-content">
-      <div className="hc-title"><span><CalendarCheck size={17}/> Campus planner</span><button type="button" onClick={()=>{setActiveDate(null);setDirection(1);setMonth(monthStart(today))}} className="hc-today-link">Today</button></div>
-      <div className="hc-navigation"><button type="button" className="hc-nav" aria-label="Previous calendar month" disabled={month<='1900-01-01'} onClick={()=>navigate(-1)}><ChevronLeft size={18}/></button><strong aria-live="polite">{formatDate(month,{month:'long',year:'numeric'})}</strong><button type="button" className="hc-nav" aria-label="Next calendar month" disabled={month>='2199-12-01'} onClick={()=>navigate(1)}><ChevronRight size={18}/></button></div>
-      <div className="hc-grid hc-weekdays" aria-hidden="true">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=><span key={i}>{d}</span>)}</div>
-      <div className="hc-grid hc-days" key={month} data-direction={direction} aria-label={formatDate(month,{month:'long',year:'numeric'})}>
-      {cells.map((date,i)=>{
-        if(!date)return <span key={`b${i}`}/>;
-        const items=campusEntries(date),holiday=items.some(h=>h.kind==='holiday'),exam=items.some(h=>h.kind==='exam'),event=items.some(h=>h.kind==='event');
-        const inspect=()=>setActiveDate(items.length?date:null);
-        const props={className:"hc-day",'data-today':date===today,'data-sunday':isSunday(date),'data-holiday':holiday,'data-exam':exam,'data-event':event,'data-campus':items.length>0,'data-inspected':activeDate===date,'aria-current':date===today?'date' as const:undefined,'aria-label':`${formatDate(date,{day:'numeric',month:'long',year:'numeric'})}${items.length?' · '+items.map(h=>h.name).join(', '):''}`,onPointerEnter:inspect};
-        return items.length?<button type="button" {...props} key={date} onFocus={inspect} onClick={inspect}><span>{dateObject(date).getUTCDate()}</span><span className="campus-cell-markers">{holiday&&<b data-kind="holiday"/>}{exam&&<b data-kind="exam"/>}{event&&<b data-kind="event"/>}</span></button>:<span {...props} key={date}>{dateObject(date).getUTCDate()}</span>;
-      })}
-      </div>
-      <div className="hc-legend"><span><i className="hc-today-dot"/>Today</span><span><i className="hc-holiday-dot"/>Holiday</span><span><i className="hc-exam-dot"/>Exam</span>{entries.some(h=>h.kind==='event')&&<span><i className="hc-event-dot"/>Event</span>}</div>
-      <CalendarDateDetails date={activeDate}/>
-      <div className="hc-events"><p className="campus-disclaimer">Unofficial planning dates · subject to change</p>{entries.length?<ul>{entries.map(h=><li key={h.name}><i className={`hc-${h.kind}-dot`}/><span>{periodLabel(h)}</span><strong>{h.name}</strong></li>)}</ul>:<p>No holidays or exams listed this month.</p>}</div>
+        <div className="hc-title"><div className="hc-brand"><span className="hc-brand-icon"><CalendarCheck size={20}/></span><div><strong>Campus planner</strong><small>Unofficial · dates may change</small></div></div><button type="button" onClick={()=>{setActiveDate(null);setDirection(1);setMonth(monthStart(today))}} className="hc-today-link">Today</button></div>
+        <div className="hc-layout">
+          <div className="hc-month">
+            <div className="hc-navigation"><button type="button" className="hc-nav" aria-label="Previous calendar month" disabled={month<='1900-01-01'} onClick={()=>navigate(-1)}><ChevronLeft size={18}/></button><strong aria-live="polite">{formatDate(month,{month:'long',year:'numeric'})}</strong><button type="button" className="hc-nav" aria-label="Next calendar month" disabled={month>='2199-12-01'} onClick={()=>navigate(1)}><ChevronRight size={18}/></button></div>
+            <div className="hc-grid hc-weekdays" aria-hidden="true">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=><span key={d}>{d}</span>)}</div>
+            <div className="hc-grid hc-days campus-date-grid" key={month} data-direction={direction} aria-label={formatDate(month,{month:'long',year:'numeric'})} onPointerLeave={e=>{if(e.pointerType!=='touch')setActiveDate(null)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActiveDate(null)}}>
+              {cells.map((date,i)=>{
+                if(!date)return <span key={`b${i}`}/>;
+                const items=campusEntries(date),holiday=items.some(h=>h.kind==='holiday'),exam=items.some(h=>h.kind==='exam'),event=items.some(h=>h.kind==='event');
+                const inspect=()=>setActiveDate(items.length?date:null);
+                const label=`${formatDate(date,{day:'numeric',month:'long',year:'numeric'})}${items.length?' · '+items.map(h=>h.name).join(', '):''}`;
+                const props={className:"hc-day",'data-today':date===today,'data-sunday':isSunday(date),'data-holiday':holiday,'data-exam':exam,'data-event':event,'data-campus':items.length>0,'data-inspected':activeDate===date,'aria-current':date===today?'date' as const:undefined,'aria-label':label,onPointerEnter:inspect,...campusRange(date,i)};
+                return items.length?<button key={date} type="button" {...props} onFocus={inspect} onClick={inspect}><span>{dateObject(date).getUTCDate()}</span><CampusMarkers holiday={holiday} exam={exam} event={event}/></button>:<span key={date} {...props} onClick={inspect}>{dateObject(date).getUTCDate()}</span>;
+              })}
+              <CalendarDateDetails date={activeDate} index={cells.indexOf(activeDate)} rows={cells.length/7}/>
+            </div>
+            <div className="hc-legend"><span><i className="hc-today-dot"/>Today</span><span className="hc-legend-holiday"><CampusIcon kind="holiday"/>Holiday</span><span className="hc-legend-exam"><CampusIcon kind="exam"/>Exam</span>{entries.some(h=>h.kind==='event')&&<span><CampusIcon kind="event"/>Event</span>}</div>
+          </div>
+          <div className="hc-agenda"><h3>This month</h3>{entries.length?<ul>{entries.map(h=><li key={h.name} data-kind={h.kind} data-active={!!activeDate&&h.start<=activeDate&&h.end>=activeDate}><span className="hc-agenda-icon"><CampusIcon kind={h.kind} size={17}/></span><div><strong>{h.name}</strong><small>{periodLabel(h)}</small></div></li>)}</ul>:<p>No holidays or exams listed.</p>}</div>
+        </div>
       </div>
       </div>
     </div>,portalHost)}
@@ -119,7 +125,7 @@ export function PlanningHelp({onReplay}:{onReplay:()=>void}){
       <strong className="planning-help-title">How to use the calendar</strong>
       <div className="planning-help-row"><span className="help-leave"><CalendarDays size={17}/></span><div><strong>Select Leaves</strong><p>Tap dates you will be absent. Red dates count as 8 missed slots.</p></div></div>
       <div className="planning-help-row"><span className="help-end"><Flag size={17}/></span><div><strong>Select End Date</strong><p>Tap the last date you want to predict through. It will turn purple.</p></div></div>
-      <p className="planning-help-foot"><Sparkles size={15}/> Sundays and listed holidays are skipped automatically. Blue exam dates are provisional.</p>
+      <p className="planning-help-foot"><Sparkles size={15}/> Sundays and listed holidays are skipped automatically. Marked exam dates are provisional.</p>
       <button type="button" className="help-replay" onClick={()=>{p.close();setPinned(false);onReplay()}}><RotateCcw size={15}/> Replay beginner tour</button>
     </div>
   </div>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
-import { ArrowRight, Check, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChartNoAxesCombined, ClipboardList, Sparkles } from 'lucide-react';
 
 // Browser vibration is optional; the pressed-state animation is the universal fallback.
 export function TouchFeedback() {
@@ -17,22 +17,33 @@ export function TouchFeedback() {
   return null;
 }
 
-export function WelcomeIntro({name,onFinish}:{name:string;onFinish:()=>void}) {
-  const done=useRef(onFinish);done.current=onFinish;
+export function WelcomeIntro({name,newUser,onFinish,onSkip}:{name:string;newUser:boolean;onFinish:()=>void;onSkip:()=>void}) {
+  const dialog=useRef<HTMLDivElement>(null),finish=useRef(onFinish),skip=useRef(onSkip);
+  finish.current=onFinish;skip.current=onSkip;
   useEffect(()=>{
-    const timer=window.setTimeout(()=>done.current(),matchMedia('(prefers-reduced-motion: reduce)').matches?1800:3000);
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape')done.current()};
+    function key(e:KeyboardEvent){
+      if(e.key==='Escape'){newUser?skip.current():finish.current();return}
+      if(e.key==='Tab'){
+        const buttons=dialog.current?.querySelectorAll<HTMLButtonElement>('button');
+        if(!buttons?.length)return;
+        const first=buttons[0],last=buttons[buttons.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+      }
+    }
     document.addEventListener('keydown',key);
-    return()=>{clearTimeout(timer);document.removeEventListener('keydown',key)};
-  },[]);
-  return <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-    <div className="welcome-card">
-      <div className="welcome-emblem" aria-hidden="true"><div className="welcome-orbit"/><span><Check size={31} strokeWidth={3}/></span><Sparkles className="welcome-sparkle" size={21}/></div>
-      <p className="welcome-kicker">YOU'RE IN</p>
-      <h2 id="welcome-title">Hi, {name.trim().split(/\s+/)[0]||'there'}! <span aria-hidden="true">👋</span></h2>
-      <p>Your attendance, your game plan.</p>
-      <button autoFocus type="button" className="welcome-continue" onClick={onFinish}>Let's go <ArrowRight size={17}/></button>
-      <span className="welcome-progress" aria-hidden="true"/>
+    return()=>document.removeEventListener('keydown',key);
+  },[newUser]);
+  const firstName=name.trim().split(/\s+/)[0]||'there';
+  return <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <div className="welcome-card" ref={dialog}>
+      <div className="welcome-brand"><span aria-hidden="true" className="welcome-brand-mark"><Sparkles size={15}/></span> slotwise<span>.</span></div>
+      <div className="welcome-emblem" aria-hidden="true"><div className="welcome-orbit"/><div className="welcome-orbit orbit-outer"/><span className="welcome-smile">😊</span><Sparkles className="welcome-sparkle" size={24}/><i className="welcome-star"/></div>
+      <h2 id="welcome-title">{newUser?'Hi,':'Welcome back,'} <span className="welcome-name">{firstName}!</span></h2>
+      <p id="welcome-description">{newUser?'Know where you stand, plan your days off, and see where your attendance is heading — all in one place.':'Pick up your attendance plan where you left off and make your next move with confidence.'}</p>
+      {newUser&&<div className="welcome-features"><span><ClipboardList size={17}/> Track slots</span><span><CalendarDays size={17}/> Plan days off</span><span><ChartNoAxesCombined size={17}/> See ahead</span></div>}
+      <button autoFocus type="button" className="welcome-continue" onClick={onFinish}>{newUser?'Start the quick tour':'Open my dashboard'} <ArrowRight size={18}/></button>
+      {newUser&&<button type="button" className="welcome-skip" onClick={onSkip}>Skip tour</button>}
     </div>
   </div>
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Check, Flag, X } from 'lucide-react';
-import { CalendarDateDetails } from './calendar-date-details';
+import { CalendarDateDetails, CampusMarkers, campusRange } from './calendar-date-details';
 import { campusEntries, addDays, dateKey, dateObject, formatDate, isSunday, type CalendarMode, type Holiday } from '../lib/attendance-forecast';
 
 type Props = { mode:CalendarMode; asOf:string; maxDate:string; end:string; leaves:string[]; holidays:readonly Holiday[]; onSelect:(date:string)=>void; onPreview:(date:string|null)=>void };
@@ -19,16 +19,16 @@ export function ForecastCalendar({ mode,asOf,maxDate,end,leaves,holidays,onSelec
   return <div className="forecast-calendar" aria-label="Attendance planning calendar" data-mode={mode}>
     <div className="fc-header"><button type="button" className="icon-button" aria-label="Previous month" disabled={month<=monthStart(min)} onClick={()=>navigate(-1)}><ChevronLeft size={19}/></button><strong key={month} aria-live="polite">{formatDate(month,{month:'long',year:'numeric'})}</strong><button type="button" className="icon-button" aria-label="Next month" disabled={month>=monthStart(maxDate)} onClick={()=>navigate(1)}><ChevronRight size={19}/></button></div>
     <div className="fc-grid fc-weekdays"><div className="fc-weekday">Mon</div><div className="fc-weekday">Tue</div><div className="fc-weekday">Wed</div><div className="fc-weekday">Thu</div><div className="fc-weekday">Fri</div><div className="fc-weekday">Sat</div><div className="fc-weekday sunday-label">Sun</div></div>
-    <div className="fc-grid fc-dates" key={month} data-direction={direction}>
+    <div className="fc-grid fc-dates campus-date-grid" key={month} data-direction={direction} onPointerLeave={e=>{if(e.pointerType!=='touch')setActiveDate(null)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActiveDate(null)}}>
       {slots.map((date,i)=>{
         if(!date)return <div key={`blank-${i}`} className="fc-blank"/>;
         const items=campusEntries(date),holiday=holidays.find(h=>h.date===date),exam=items.some(h=>h.kind==='exam'),event=items.some(h=>h.kind==='event');
         const sunday=isSunday(date),leave=leaves.includes(date)&&!sunday&&!holiday,isEnd=date===end,unavailable=date<min||date>maxDate||(mode==='leave'&&(sunday||!!holiday)),within=!!end&&date>asOf&&date<=end;
         const status=[...items.map(h=>h.name),sunday?'Sunday':leave?'Leave':date===asOf?'Today':!holiday&&!exam?'Working day':'',isEnd?'End date':''].filter(Boolean).join(', ');
         const inspect=()=>setActiveDate(items.length?date:null);
-        return <button key={date} type="button" aria-label={`${formatDate(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} — ${status}${unavailable&&items.length?' · View details only':''}`} aria-pressed={unavailable?undefined:mode==='leave'?leave:isEnd} disabled={unavailable&&!items.length} data-inspect-only={unavailable&&items.length>0} data-campus={items.length>0} data-inspected={activeDate===date} className={['fc-day',sunday?'fc-sunday':'',holiday?'fc-holiday':'',exam?'fc-exam':'',event?'fc-event':'',leave?'fc-leave':'',isEnd?'fc-end':'',leave&&isEnd?'fc-both':'',within?'fc-in-range':'',date===asOf?'fc-today':''].join(' ')} onPointerEnter={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){inspect();if(!unavailable)onPreview(date)}}} onPointerLeave={()=>onPreview(null)} onFocus={()=>{inspect();if(!unavailable)onPreview(date)}} onBlur={()=>onPreview(null)} onClick={()=>{inspect();onPreview(null);if(!unavailable)onSelect(date)}}><span>{dateObject(date).getUTCDate()}</span>{isEnd?<Flag size={12} className="fc-date-marker"/>:leave?<X size={11} className="fc-date-marker"/>:null}{items.length>0&&<span className="campus-cell-markers">{holiday&&<b data-kind="holiday"/>}{exam&&<b data-kind="exam"/>}{event&&<b data-kind="event"/>}</span>}{isEnd&&leave&&<X size={10} className="fc-leave-marker"/>}</button>;
+        return <button key={date} type="button" aria-label={`${formatDate(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} — ${status}${unavailable&&items.length?' · View details only':''}`} aria-pressed={unavailable?undefined:mode==='leave'?leave:isEnd} disabled={unavailable&&!items.length} data-inspect-only={unavailable&&items.length>0} data-campus={items.length>0} {...campusRange(date,i)} data-inspected={activeDate===date} className={['fc-day',sunday?'fc-sunday':'',holiday?'fc-holiday':'',exam?'fc-exam':'',event?'fc-event':'',leave?'fc-leave':'',isEnd?'fc-end':'',leave&&isEnd?'fc-both':'',within?'fc-in-range':'',date===asOf?'fc-today':''].join(' ')} onPointerEnter={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){inspect();if(!unavailable)onPreview(date)}}} onPointerLeave={()=>onPreview(null)} onFocus={()=>{inspect();if(!unavailable)onPreview(date)}} onBlur={()=>onPreview(null)} onClick={()=>{inspect();onPreview(null);if(!unavailable)onSelect(date)}}><span>{dateObject(date).getUTCDate()}</span>{isEnd?<Flag size={12} className="fc-date-marker"/>:leave?<X size={11} className="fc-date-marker"/>:null}{items.length>0&&<CampusMarkers holiday={!!holiday} exam={exam} event={event}/>}{isEnd&&leave&&<X size={10} className="fc-leave-marker"/>}</button>;
       })}
+      <CalendarDateDetails date={activeDate} index={slots.indexOf(activeDate)} rows={slots.length/7}/>
     </div>
-    <CalendarDateDetails date={activeDate}/>
   </div>;
 }

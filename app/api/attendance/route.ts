@@ -40,7 +40,7 @@ export async function PUT(request: Request) {
       const niatId=typeof body.niatId==="string"?normalizeNiatId(body.niatId):"";
       const hallNumber=typeof body.hallNumber==="string"?body.hallNumber.trim():"";
       const level=getStudentCategory(niatId);
-      if(name.length<2 || name.length>100 || !level || !isValidNiatId(niatId)) return reply({error:"Enter a valid name and full NIAT ID beginning with N25 or N26."},400);
+      if(name.length<2 || name.length>100 || !level || !isValidNiatId(niatId)) return reply({error:"Enter a valid name and NIAT ID in the format N25H01A0000 or N26H01A0000."},400);
       if(body.level!==undefined && body.level!==level) return reply({error:"Your student category must match your NIAT ID prefix."},400);
       if(!isValidHallNumber(hallNumber)) return reply({error:"Enter your hall number."},400);
       await store.saveProfile(user.userId,{name,email:user.email,niatId,hallNumber,level});

@@ -13,7 +13,7 @@ export function getStudentCategory(value: string): StudentCategory | null {
 
 export function isValidNiatId(value: string): boolean {
   const id = normalizeNiatId(value);
-  return id.length > 3 && id.length <= 64 && /^[A-Z0-9]+$/.test(id) && getStudentCategory(id) !== null;
+  return /^N(?:25|26)H01A[0-9]{4}$/.test(id);
 }
 
 export function isValidHallNumber(value: string): boolean {
