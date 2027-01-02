@@ -39,3 +39,33 @@ test('exam days still assign slots; overlapping holidays and Sundays skip slots 
   assert.equal(r.workingDays,7);assert.equal(r.sundays,1);assert.equal(r.holidayDays,2);assert.equal(r.leaveDays,1);
   assert.deepEqual(r.projected,{attended:368,assigned:456});
 });
+
+import { calculateDailyAttendance, dailyCampusStatus, scheduledCompleted } from '../lib/daily-attendance.ts';
+test('daily calculator adds only remaining slots when current totals include completed sessions',()=>{
+  const r=calculateDailyAttendance({attended:320,assigned:400},8,4,4,4,'includes-completed')!;
+  assert.deepEqual(r.daily,{attended:4,assigned:8});
+  assert.deepEqual(r.projected,{attended:320,assigned:404});
+  assert.equal(r.dailyPercentage,50);
+});
+test('daily calculation includes all sessions when totals are before today',()=>{
+  const r=calculateDailyAttendance({attended:316,assigned:396},8,4,4,4,'before-today')!;
+  assert.deepEqual(r.projected,{attended:320,assigned:404});
+  assert.equal(calculateDailyAttendance({attended:1,assigned:2},8,4,4,5,'includes-completed'),null);
+  assert.equal(calculateDailyAttendance({attended:2,assigned:3},8,4,4,4,'includes-completed')!.projected,null);
+});
+test('daily holidays and Sundays use shared schedule and unknown time table is not estimated',()=>{
+  assert.equal(dailyCampusStatus('2027-01-02').slots,8);
+  assert.equal(dailyCampusStatus('2027-01-03').slots,0);
+  assert.equal(dailyCampusStatus('2027-01-09').slots,0);
+  assert.equal(scheduledCompleted([],600),null);
+  assert.equal(scheduledCompleted(['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'],720),4);
+});
+
+import { isPersonalBirthday } from '../lib/personalization.ts';
+test('personal birthdays recur annually and anonymous/default profiles have no birthday marker',()=>{
+  const personal={nickname:'Demo Friend',birthdayMonth:1,birthdayDay:10};
+  assert.equal(isPersonalBirthday('2027-01-10',personal),true);
+  assert.equal(isPersonalBirthday('2028-01-10',personal),true);
+  assert.equal(isPersonalBirthday('2027-01-11',personal),false);
+  assert.equal(isPersonalBirthday('2027-01-10',null),false);
+});

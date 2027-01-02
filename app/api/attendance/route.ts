@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { sameOriginMutation } from "../../../lib/request-origin";
 import { getAccount, type StudentAccount } from "../../../lib/supabase/account";
 import { createAttendanceStore, type AttendanceStore } from "../../../db/attendance";
@@ -11,19 +12,27 @@ function validDate(value: unknown): value is string {
   const date = new Date(value+"T12:00:00Z");
   return !isNaN(date.getTime()) && date.toISOString().slice(0,10) === value && date.getUTCDay() !== 0 && value <= today();
 }
-async function loadAccount(store: AttendanceStore, user: StudentAccount) {
+async function loadAccount(store: AttendanceStore, user: StudentAccount, supabase: SupabaseClient) {
   const data=await store.load(user.userId);
   const profile=data.profile;
+  // A missing personalization migration must not block normal account loading.
+  let personalization=null;
+  if(profile) {
+    try {
+      const {data:personal}=await supabase.from("slotwise_personalizations").select("nickname,birthday_month,birthday_day").eq("niat_id",profile.niatId).maybeSingle();
+      if(personal)personalization={nickname:personal.nickname,birthdayMonth:personal.birthday_month,birthdayDay:personal.birthday_day};
+    } catch { /* Optional account personalization. */ }
+  }
   if(profile && (profile.email!==user.email || (user.fullName && profile.name!==user.fullName))) {
     await store.syncIdentity(user.userId,{email:user.email, fullName:user.fullName});
-    return {...data,profile:{...profile,email:user.email,name:user.fullName||profile.name}};
+    return {...data,personalization,profile:{...profile,email:user.email,name:user.fullName||profile.name}};
   }
-  return data;
+  return {...data,personalization};
 }
 export async function GET() {
   const {account:user,supabase}=await getAccount();
   if(!user) return reply({error:"Please sign in to access your attendance."},401);
-  try {return reply(await loadAccount(createAttendanceStore(supabase),user));} catch(e) {console.error("Attendance load failed");return reply({error:"Unable to load your attendance. Please try again."},503);}
+  try {return reply(await loadAccount(createAttendanceStore(supabase),user,supabase));} catch(e) {console.error("Attendance load failed");return reply({error:"Unable to load your attendance. Please try again."},503);}
 }
 export async function PUT(request: Request) {
   if(!sameOriginMutation(request))return reply({error:"Forbidden."},403);
@@ -60,6 +69,6 @@ export async function PUT(request: Request) {
         await store.saveSettings(user.userId,{target,openingAssigned,openingAttended});
       } else return reply({error:"Unknown action."},400);
     }
-    return reply(await loadAccount(store,user));
+    return reply(await loadAccount(store,user,supabase));
   } catch(e) {console.error("Attendance save failed");return reply({error:"Your changes could not be saved. Please try again."},503);}
 }

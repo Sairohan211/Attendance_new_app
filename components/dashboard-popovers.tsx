@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useDateHover } from './use-date-hover';
+import { BirthdayCard } from './birthday-card';
+import { isPersonalBirthday, type StudentPersonalization } from '../lib/personalization';
 import { createPortal } from 'react-dom';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Info, CalendarCheck, Flag, Sparkles, RotateCcw } from 'lucide-react';
+import { Cake, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Info, CalendarCheck, Flag, Sparkles, RotateCcw } from 'lucide-react';
 import { CalendarDateDetails, CampusIcon, CampusMarkers, campusRange } from './calendar-date-details';
 import { addDays, dateKey, dateObject, formatDate, isSunday, CAMPUS_SCHEDULE, campusEntries, periodLabel } from '../lib/attendance-forecast';
 
@@ -28,7 +31,7 @@ function useDismissablePopover(extra?:RefObject<HTMLDivElement|null>){
 
 const monthStart=(date:string)=>`${date.slice(0,7)}-01`;
 function moveMonth(date:string,delta:number){const d=dateObject(date);d.setUTCMonth(d.getUTCMonth()+delta);return dateKey(d)}
-export function HeaderCalendar({today}:{today:string}){
+export function HeaderCalendar({today,personalization}:{today:string;personalization?:StudentPersonalization|null}){
   const positioner=useRef<HTMLDivElement>(null);
   const p=useDismissablePopover(positioner),id=useId();
   const [portalHost,setPortalHost]=useState<HTMLElement|null>(null);
@@ -75,14 +78,18 @@ export function HeaderCalendar({today}:{today:string}){
   const [month,setMonth]=useState(monthStart(today));
   const [direction,setDirection]=useState(1);
   const [activeDate,setActiveDate]=useState<string|null>(null);
+  const hover=useDateHover();
+  const [birthdayDate,setBirthdayDate]=useState<string|null>(null);
+  const [birthdayPulse,setBirthdayPulse]=useState(0);
+  useEffect(()=>{if(!p.open){hover.cancel();setActiveDate(null);setBirthdayDate(null)}},[p.open]);
   const offset=(dateObject(month).getUTCDay()+6)%7;
   const count=dateObject(addDays(moveMonth(month,1),-1)).getUTCDate();
   const cells=Array.from({length:Math.ceil((offset+count)/7)*7},(_,i)=>i<offset||i>=offset+count?null:addDays(month,i-offset));
   const entries=CAMPUS_SCHEDULE.filter(h=>h.start<moveMonth(month,1)&&h.end>=month);
-  const navigate=(delta:number)=>{setActiveDate(null);setDirection(delta);setMonth(m=>moveMonth(m,delta))};
+  const navigate=(delta:number)=>{hover.cancel();setActiveDate(null);setBirthdayDate(null);setDirection(delta);setMonth(m=>moveMonth(m,delta))};
   function openCalendar(fromHover:boolean){
     p.cancel();
-    if(!p.open){measureCalendar.current();openedByHover.current=fromHover;setActiveDate(null);setMonth(monthStart(today));p.setOpen(true)}
+    if(!p.open){measureCalendar.current();openedByHover.current=fromHover;setActiveDate(null);setBirthdayDate(null);setMonth(monthStart(today));p.setOpen(true)}
   }
   return <div className="header-calendar popover-anchor" ref={p.root} onPointerEnter={p.cancel} onPointerLeave={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')p.leave(95)}}>
     <button type="button" className="header-calendar-trigger" data-tour="calendar" ref={p.trigger} aria-label={`Calendar, ${formatDate(today,{day:'numeric',month:'long',year:'numeric'})}`} aria-expanded={p.open} aria-controls={id} onPointerEnter={e=>{if(e.pointerType==='mouse'||(e.pointerType==='pen'&&e.buttons===0))openCalendar(true)}} onKeyDown={e=>{if(e.key==='Tab'&&!e.shiftKey&&p.open){const first=positioner.current?.querySelector<HTMLButtonElement>('.hc-today-link');if(first){e.preventDefault();first.focus({preventScroll:true})}}}} onClick={e=>{p.cancel();if(!p.open)openCalendar(false);else if(openedByHover.current&&e.detail>0)openedByHover.current=false;else p.close()}}><CalendarDays size={19}/><span>{formatDate(today,{day:'numeric',month:'short',year:'numeric'})}</span><ChevronDown className="header-date-chevron" size={15}/></button>
@@ -90,25 +97,26 @@ export function HeaderCalendar({today}:{today:string}){
       <div className="header-calendar-glass" aria-hidden="true"><span className="calendar-glass-sheen"/></div>
       <div id={id} className="header-calendar-popover" data-open={p.open} aria-hidden={!p.open} inert={!p.open}>
       <div className="header-calendar-content">
-        <div className="hc-title"><div className="hc-brand"><span className="hc-brand-icon"><CalendarCheck size={20}/></span><div><strong>Campus planner</strong><small>Unofficial · dates may change</small></div></div><button type="button" onClick={()=>{setActiveDate(null);setDirection(1);setMonth(monthStart(today))}} className="hc-today-link">Today</button></div>
+        <div className="hc-title"><div className="hc-brand"><span className="hc-brand-icon"><CalendarCheck size={20}/></span><div><strong>Campus planner</strong><small>Unofficial · dates may change</small></div></div><button type="button" onClick={()=>{hover.cancel();setActiveDate(null);setBirthdayDate(null);setDirection(1);setMonth(monthStart(today))}} className="hc-today-link">Today</button></div>
         <div className="hc-layout">
           <div className="hc-month">
             <div className="hc-navigation"><button type="button" className="hc-nav" aria-label="Previous calendar month" disabled={month<='1900-01-01'} onClick={()=>navigate(-1)}><ChevronLeft size={18}/></button><strong aria-live="polite">{formatDate(month,{month:'long',year:'numeric'})}</strong><button type="button" className="hc-nav" aria-label="Next calendar month" disabled={month>='2199-12-01'} onClick={()=>navigate(1)}><ChevronRight size={18}/></button></div>
             <div className="hc-grid hc-weekdays" aria-hidden="true">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=><span key={d}>{d}</span>)}</div>
-            <div className="hc-grid hc-days campus-date-grid" key={month} data-direction={direction} aria-label={formatDate(month,{month:'long',year:'numeric'})} onPointerLeave={e=>{if(e.pointerType!=='touch')setActiveDate(null)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setActiveDate(null)}}>
+            <div className="hc-grid hc-days campus-date-grid" key={month} data-direction={direction} aria-label={formatDate(month,{month:'long',year:'numeric'})} onPointerLeave={e=>{if(e.pointerType!=='touch'){hover.cancel();setActiveDate(null)}}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){hover.cancel();setActiveDate(null)}}}>
               {cells.map((date,i)=>{
                 if(!date)return <span key={`b${i}`}/>;
                 const items=campusEntries(date),holiday=items.some(h=>h.kind==='holiday'),exam=items.some(h=>h.kind==='exam'),event=items.some(h=>h.kind==='event');
+                const birthday=isPersonalBirthday(date,personalization);
                 const inspect=()=>setActiveDate(items.length?date:null);
-                const label=`${formatDate(date,{day:'numeric',month:'long',year:'numeric'})}${items.length?' · '+items.map(h=>h.name).join(', '):''}`;
-                const props={className:"hc-day",'data-today':date===today,'data-sunday':isSunday(date),'data-holiday':holiday,'data-exam':exam,'data-event':event,'data-campus':items.length>0,'data-inspected':activeDate===date,'aria-current':date===today?'date' as const:undefined,'aria-label':label,onPointerEnter:inspect,...campusRange(date,i)};
-                return items.length?<button key={date} type="button" {...props} onFocus={inspect} onClick={inspect}><span>{dateObject(date).getUTCDate()}</span><CampusMarkers holiday={holiday} exam={exam} event={event}/></button>:<span key={date} {...props} onClick={inspect}>{dateObject(date).getUTCDate()}</span>;
+                const label=`${formatDate(date,{day:'numeric',month:'long',year:'numeric'})}${items.length?' · '+items.map(h=>h.name).join(', '):''}${birthday?' · '+personalization!.nickname+'’s Birthday':''}`;
+                const props={className:"hc-day",'data-today':date===today,'data-sunday':isSunday(date),'data-holiday':holiday,'data-exam':exam,'data-event':event,'data-campus':items.length>0||birthday,'data-birthday':birthday,'data-inspected':activeDate===date,'aria-current':date===today?'date' as const:undefined,'aria-label':label,onPointerEnter:(e:React.PointerEvent)=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){hover.cancel();setActiveDate(null);if(items.length)hover.start(inspect)}},onPointerLeave:(e:React.PointerEvent)=>{if(e.pointerType!=='touch'){hover.cancel();setActiveDate(null)}},...campusRange(date,i)};
+                return items.length||birthday?<button key={date} type="button" {...props} onFocus={e=>{if(e.currentTarget.matches(':focus-visible')){hover.cancel();inspect()}}} onClick={()=>{hover.cancel();if(birthday){setActiveDate(null);setBirthdayDate(date);setBirthdayPulse(n=>n+1)}else{setBirthdayDate(null);inspect()}}}><span>{dateObject(date).getUTCDate()}</span><CampusMarkers holiday={holiday} exam={exam} event={event} birthday={birthday}/></button>:<span key={date} {...props} onClick={()=>{hover.cancel();inspect()}}>{dateObject(date).getUTCDate()}</span>;
               })}
               <CalendarDateDetails date={activeDate} index={cells.indexOf(activeDate)} rows={cells.length/7}/>
             </div>
-            <div className="hc-legend"><span><i className="hc-today-dot"/>Today</span><span className="hc-legend-holiday"><CampusIcon kind="holiday"/>Holiday</span><span className="hc-legend-exam"><CampusIcon kind="exam"/>Exam</span>{entries.some(h=>h.kind==='event')&&<span><CampusIcon kind="event"/>Event</span>}</div>
+            <div className="hc-legend"><span><i className="hc-today-dot"/>Today</span><span className="hc-legend-holiday"><CampusIcon kind="holiday"/>Holiday</span><span className="hc-legend-exam"><CampusIcon kind="exam"/>Exam</span>{entries.some(h=>h.kind==='event')&&<span><CampusIcon kind="event"/>Event</span>}{personalization&&Number(month.slice(5,7))===personalization.birthdayMonth&&<span className="hc-legend-birthday"><Cake size={13}/>Birthday</span>}</div>
           </div>
-          <div className="hc-agenda"><h3>This month</h3>{entries.length?<ul>{entries.map(h=><li key={h.name} data-kind={h.kind} data-active={!!activeDate&&h.start<=activeDate&&h.end>=activeDate}><span className="hc-agenda-icon"><CampusIcon kind={h.kind} size={17}/></span><div><strong>{h.name}</strong><small>{periodLabel(h)}</small></div></li>)}</ul>:<p>No holidays or exams listed.</p>}</div>
+          <div className="hc-agenda">{birthdayDate&&personalization?<BirthdayCard key={birthdayPulse} date={birthdayDate} personalization={personalization} onClose={()=>setBirthdayDate(null)}/>:<><h3>This month</h3>{entries.length?<ul>{entries.map(h=><li key={h.name} data-kind={h.kind} data-active={!!activeDate&&h.start<=activeDate&&h.end>=activeDate}><span className="hc-agenda-icon"><CampusIcon kind={h.kind} size={17}/></span><div><strong>{h.name}</strong><small>{periodLabel(h)}</small></div></li>)}</ul>:<p>No holidays or exams listed.</p>}</>}</div>
         </div>
       </div>
       </div>

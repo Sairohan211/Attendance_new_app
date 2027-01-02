@@ -1,16 +1,17 @@
 "use client";
-import { BookOpenCheck, CalendarDays, Sun } from 'lucide-react';
+import { BookOpenCheck, Cake, CalendarDays, Sun } from 'lucide-react';
 import { addDays, campusEntries, formatDate, type CampusPeriod } from '../lib/attendance-forecast';
 
 export function CampusIcon({kind,size=13}:{kind:CampusPeriod['kind'];size?:number}) {
   return kind==='exam'?<BookOpenCheck size={size} strokeWidth={2}/>:kind==='holiday'?<Sun size={size} strokeWidth={2.15}/>:<CalendarDays size={size} strokeWidth={2}/>;
 }
 
-export function CampusMarkers({holiday,exam,event}:{holiday:boolean;exam:boolean;event:boolean}) {
+export function CampusMarkers({holiday,exam,event,birthday=false}:{holiday:boolean;exam:boolean;event:boolean;birthday?:boolean}) {
   return <span className="campus-cell-markers" aria-hidden="true">
     {holiday&&<span data-kind="holiday"><CampusIcon kind="holiday" size={11}/></span>}
     {exam&&<span data-kind="exam"><CampusIcon kind="exam" size={11}/></span>}
     {event&&<span data-kind="event"><CampusIcon kind="event" size={11}/></span>}
+    {birthday&&<span data-kind="birthday"><Cake size={11}/></span>}
   </span>
 }
 

@@ -186,3 +186,76 @@ button.hc-day{appearance:none;background:transparent;font-family:inherit;color:i
 .glass-experience .fc-day[data-campus=true]>span:first-child{line-height:1.05;margin-top:-2px}
 .glass-experience .forecast-calendar[data-mode] .fc-day.fc-holiday:not(.fc-end):is(:hover,:focus-visible){background:var(--holiday-bg);color:var(--holiday-ink);border-color:var(--holiday-edge)}
 .glass-experience .forecast-calendar[data-mode] .fc-day.fc-exam:not(.fc-holiday):not(.fc-leave):not(.fc-end):is(:hover,:focus-visible){background:var(--exam-bg);color:var(--exam-ink);border-color:var(--exam-edge)}
+
+/* Quiet date dwell: no moving spotlight across the planner and no sudden recoloring. */
+.glass-experience .calendar-panel.glass-panel::before{opacity:0!important}
+.glass-experience .forecast-calendar .fc-day:not(:disabled):hover,.glass-experience .forecast-calendar .fc-day:not(:disabled):focus-visible{transform:none;box-shadow:0 0 0 1px var(--campus-edge),inset 0 1px 0 var(--glow);border-color:var(--campus-edge)}
+.glass-experience .forecast-calendar[data-mode=leave] .fc-day:not(:disabled):not(.fc-leave):not(.fc-end):not(.fc-exam):not(.fc-holiday):hover{background:var(--calendar-cell);color:var(--ink);border-color:var(--campus-edge)}
+.glass-experience .forecast-calendar[data-mode=leave] .fc-day.fc-in-range:not(.fc-leave):not(.fc-end):not(.fc-holiday):not(.fc-exam):not(.fc-sunday):hover{background:var(--work-bg);color:var(--work-ink)}
+.glass-experience .forecast-calendar[data-mode=end] .fc-day:not(:disabled):not(.fc-end):hover{box-shadow:0 0 0 1px var(--campus-edge);border-color:var(--campus-edge)}
+.hc-day[data-campus=true]:is(:hover,:focus-visible),.fc-day[data-campus=true]:is(:hover,:focus-visible){animation:none}
+.hc-day[data-inspected=true],.glass-experience .fc-day[data-inspected=true]{outline:none;box-shadow:0 0 0 1px var(--exam-edge);border-color:var(--exam-edge)}
+.hc-day:not([data-today=true]):hover{transform:none}
+.campus-date-tooltip{animation:campus-dwell-reveal .25s cubic-bezier(.22,.68,.2,1) both;box-shadow:0 8px 20px #132c3740}
+@keyframes campus-dwell-reveal{from{opacity:0;transform:translateY(3px) scale(.99)}to{opacity:1;transform:none}}
+
+/* A small top-of-dashboard, expandable day forecast. */
+.forecast-intro-tools{display:flex;align-items:flex-start;gap:9px;flex-shrink:0;max-width:100%}
+.daily-attendance{position:relative;width:258px;max-width:100%;z-index:7;--daily-ink:#224c46;--daily-bg:linear-gradient(140deg,#f3fcf6ed,#dcefe5ef);--daily-edge:#b7d9cc;--daily-fill:#219c84;--daily-muted:#56716b}
+.glass-experience[data-theme=dark] .daily-attendance{--daily-ink:#def8ec;--daily-bg:linear-gradient(140deg,#294940fa,#223c40fa);--daily-edge:#78c4a447;--daily-fill:#75d6b7;--daily-muted:#b7d8ce}
+.daily-summary{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 9px;border:1px solid var(--daily-edge);border-radius:15px;background:var(--daily-bg);color:var(--daily-ink);font:inherit;min-height:55px;box-shadow:0 6px 15px #30655612,inset 0 1px 0 #ffffff28;transition:transform .2s,box-shadow .2s}
+.daily-summary:hover{box-shadow:0 7px 16px #30785d23}
+.daily-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#50be9d24;flex-shrink:0;color:var(--daily-fill)}
+.daily-summary-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;white-space:nowrap}
+.daily-summary-copy strong{font-size:.79rem;line-height:1.15}
+.daily-summary-copy small{font-size:.68rem;color:var(--daily-muted);line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.daily-chevron{color:var(--daily-muted);flex-shrink:0;transition:transform .2s}.daily-attendance[data-open=true] .daily-chevron{transform:rotate(180deg)}
+.daily-progress{display:grid;grid-template-columns:repeat(4,5px);gap:3px;flex-shrink:0}
+.daily-progress i{width:5px;height:7px;border-radius:2px;background:var(--daily-edge)}
+.daily-progress i[data-done=true]{background:var(--daily-fill)}.daily-progress i[data-off=true]{opacity:.4}
+.daily-details{position:absolute;right:0;top:calc(100% + 7px);width:min(390px,calc(100vw - 30px));padding:15px;color:var(--daily-ink);border:1px solid var(--daily-edge);border-radius:18px;background:var(--daily-bg);box-shadow:0 14px 42px #153e3d35,inset 0 1px 0 #ffffff28;backdrop-filter:blur(20px);animation:campus-dwell-reveal .25s ease both}
+.daily-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.daily-fields label,.daily-basis label{display:flex;flex-direction:column;gap:5px;font-size:.68rem;font-weight:650;color:var(--daily-muted)}
+.daily-fields label span{line-height:1.2;min-height:29px}
+.daily-details select{font:inherit;font-weight:650;padding:8px 7px;border:1px solid var(--daily-edge);border-radius:9px;background:var(--daily-bg);color:var(--daily-ink);width:100%;min-width:0}
+.daily-details select:disabled{opacity:.5}
+.daily-action-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;color:var(--daily-muted);font-size:.72rem}
+.daily-absent{display:flex;align-items:center;justify-content:center;gap:5px;font:inherit;font-weight:730;font-size:.71rem;color:#9f3f52;background:#ffe0ea;border:1px solid #d995a46e;padding:7px 9px;border-radius:9px;transition:transform .18s,opacity .18s}
+.glass-experience[data-theme=dark] .daily-absent{color:#ffd2dc;background:#773c4e80;border-color:#e5a3b44d}
+.daily-absent:disabled{opacity:.45}.daily-absent:active:not(:disabled){transform:scale(.97)}
+.daily-text-button{border:0;background:none;color:var(--daily-fill);font-size:.7rem;padding:7px 0;text-decoration:underline}
+.daily-basis{padding:9px 0;border-top:1px solid var(--daily-edge)}
+.daily-basis select{font-size:.72rem}
+.daily-results{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:4px}
+.daily-results>div{display:flex;flex-direction:column;gap:4px;border:1px solid var(--daily-edge);background:#63ba9c15;border-radius:12px;padding:9px}
+.daily-results span{font-size:.68rem;color:var(--daily-muted)}
+.daily-results strong{font-size:1.43rem;font-weight:770;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.daily-results small{font-size:.62rem;color:var(--daily-muted);line-height:1.3}
+.daily-note{margin:8px 1px 0!important;font-size:.65rem!important;line-height:1.4!important;color:var(--daily-muted)!important}
+.daily-no-class{display:flex;align-items:center;gap:10px}.daily-no-class svg{color:var(--daily-fill);flex-shrink:0}.daily-no-class strong,.daily-no-class small{display:block}.daily-no-class small{margin-top:5px;font-size:.72rem;color:var(--daily-muted)}
+@media(max-width:1160px){.forecast-intro-tools{flex-direction:column;align-items:flex-end;gap:6px}}
+@media(max-width:790px){.forecast-intro-tools{width:100%;align-items:center;flex-direction:row;gap:7px;flex-wrap:wrap}.daily-attendance{width:auto;flex:1;min-width:185px}.daily-details{position:relative;right:0;top:0;margin-top:6px;width:100%;box-shadow:none}.forecast-intro-tools:has(.daily-attendance[data-open=true]){flex-direction:column;align-items:stretch}.forecast-intro-tools:has(.daily-attendance[data-open=true]) .forecast-rule{align-self:flex-start}.daily-summary{min-height:43px;padding:6px 8px}.daily-icon{width:27px;height:27px}.daily-progress{gap:2px;grid-template-columns:repeat(4,4px)}.daily-progress i{width:4px;height:6px}}
+@media(max-width:360px){.forecast-intro-tools{flex-direction:column;align-items:stretch}.forecast-intro-tools .forecast-rule{align-self:flex-start}.daily-fields{gap:5px}.daily-fields label{font-size:.64rem}.daily-summary{width:100%}}
+
+/* Private, recurring birthday marker and a click-only celebration. */
+.hc-legend-birthday{color:#a55cc8}
+[data-theme=dark] .hc-legend-birthday{color:#f0a5e8}
+.hc-day[data-birthday=true]{position:relative;outline:1.5px solid #cb7cdf;outline-offset:-2px;box-shadow:inset 0 0 0 2px #f1baf32b}
+.hc-day[data-birthday=true][data-holiday=false][data-exam=false][data-event=false]{background:linear-gradient(145deg,#f7bafa55,#f3a9d52b);color:var(--hc-text)}
+.hc-day[data-birthday=true]:focus-visible{outline:2px solid #cb7cdf;outline-offset:1px}
+.campus-cell-markers [data-kind=birthday]{color:#b445b8}
+[data-theme=dark] .campus-cell-markers [data-kind=birthday]{color:#f8a9ee}
+.birthday-card{isolation:isolate;position:relative;overflow:hidden;min-height:166px;border-radius:17px;border:1px solid #dab0e8;padding:20px 10px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 0%,#ffe5b9 0%,transparent 58%),linear-gradient(145deg,#fce5f4,#e7dcff);color:#653d94;box-shadow:0 5px 20px #ab78d01c;animation:birthday-card-in .35s cubic-bezier(.2,.8,.2,1) both}
+[data-theme=dark] .birthday-card{background:radial-gradient(ellipse at 47% 5%,#795346 0%,transparent 58%),linear-gradient(145deg,#502b65,#323054);border-color:#c199dc77;color:#ffdcf5}
+.birthday-close{position:absolute;right:6px;top:6px;z-index:2;border:0;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;background:#ffffff25;color:inherit;cursor:pointer}
+.birthday-cake{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:#ffffff44;border:1px solid #ffffff67;box-shadow:0 6px 15px #8b5fb329;margin-bottom:9px}
+.birthday-date{font-size:.7rem;letter-spacing:.03em;font-weight:700;opacity:.8}
+.hc-agenda .birthday-card h3{color:inherit;font-size:1.05rem;line-height:1.25;margin:5px 0 0;overflow-wrap:anywhere}
+.birthday-overlap{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:9px}
+.birthday-overlap span{font-size:.64rem;padding:4px 6px;border-radius:6px;background:#ffffff2b}
+.birthday-confetti{inset:0;position:absolute;pointer-events:none;z-index:1;overflow:hidden}
+.birthday-confetti i{position:absolute;left:50%;top:34%;width:5px;height:10px;border-radius:2px;opacity:0;animation:birthday-confetti .95s var(--delay) cubic-bezier(.12,.7,.3,1) both}
+.birthday-confetti i:nth-child(3n){border-radius:100%;width:6px;height:6px}
+@keyframes birthday-card-in{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes birthday-confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:.95;transform:translate(var(--dx),var(--dy)) rotate(var(--spin))}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 40px)) rotate(var(--spin))}}
+@media(prefers-reduced-motion:reduce){.birthday-confetti{display:none}.birthday-card{animation:none}}

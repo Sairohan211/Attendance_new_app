@@ -17,7 +17,7 @@ export function TouchFeedback() {
   return null;
 }
 
-export function WelcomeIntro({name,newUser,onFinish,onSkip}:{name:string;newUser:boolean;onFinish:()=>void;onSkip:()=>void}) {
+export function WelcomeIntro({name,preferredName,newUser,onFinish,onSkip}:{name:string;preferredName?:string;newUser:boolean;onFinish:()=>void;onSkip:()=>void}) {
   const dialog=useRef<HTMLDivElement>(null),finish=useRef(onFinish),skip=useRef(onSkip);
   finish.current=onFinish;skip.current=onSkip;
   useEffect(()=>{
@@ -34,7 +34,7 @@ export function WelcomeIntro({name,newUser,onFinish,onSkip}:{name:string;newUser
     document.addEventListener('keydown',key);
     return()=>document.removeEventListener('keydown',key);
   },[newUser]);
-  const firstName=name.trim().split(/\s+/)[0]||'there';
+  const firstName=preferredName||name.trim().split(/\s+/)[0]||'there';
   return <div className="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description">
     <div className="welcome-card" ref={dialog}>
       <div className="welcome-brand"><span aria-hidden="true" className="welcome-brand-mark"><Sparkles size={15}/></span> slotwise<span>.</span></div>

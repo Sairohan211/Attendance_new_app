@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Calculator, CalendarDays, CalendarCheck, Check, CircleHelp, ClipboardList, Flag, GraduationCap, Moon, Sparkles, Sun, Trash2, X, MousePointer2, Clock3, Target, LogOut } from 'lucide-react';
 import { ForecastCalendar } from './forecast-calendar';
+import { DailyAttendance } from './daily-attendance';
 import { GlassPanel } from './glass-panel';
 import { AnimatedPercentage, WelcomeIntro } from './interaction-feedback';
 import { BeginnerTour } from './beginner-tour';
@@ -14,7 +15,7 @@ const fmt=(date:string)=>formatDate(date,{day:'numeric',month:'short',year:'nume
 const num=(n:number)=>n.toLocaleString('en-IN');
 const pct=(n:number|null)=>n===null?'—':`${n.toFixed(2)}%`;
 import type { ForecastPlan as Plan } from '../lib/forecast-plan';
-type Student={name:string;niatId:string;level:'Junior'|'Senior';hallNumber:string|null};
+type Student={name:string;niatId:string;level:'Junior'|'Senior';hallNumber:string|null;personalization?:import("../lib/personalization").StudentPersonalization|null};
 type Theme='light'|'dark';
 const emptyPlan=(today:string):Plan=>({attended:'',assigned:'',asOf:today,leaves:[],end:''});
 function initialTheme():Theme {try {const t=localStorage.getItem(THEME_KEY); if(t==='light'||t==='dark')return t;}catch{} return window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
@@ -77,9 +78,9 @@ export default function AttendanceForecast({today,student,signOutUrl,initialCoun
   const initials=student.name.split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0].toUpperCase()).join('')||'S';
   return <div className="forecast-shell glass-experience" data-theme={theme} data-tour-open={tourOpen}>
     <div className="ambient-orb orb-violet" aria-hidden="true"/><div className="ambient-orb orb-aqua" aria-hidden="true"/><div className="ambient-orb orb-peach" aria-hidden="true"/>
-    <header className="forecast-top" inert={tourOpen||welcomeOpen}><div className="brand"><span className="brand-icon"><Check size={24} strokeWidth={3.3}/></span><div>slotwise<span className="brand-dot">.</span><small>STUDENT ATTENDANCE</small></div></div><div className="forecast-header-right"><HeaderCalendar today={today}/><div className="forecast-account"><span className="forecast-avatar">{initials}</span><div><strong>{student.name}</strong><small>{student.niatId} · {student.level}{student.hallNumber?` · Hall ${student.hallNumber}`:""}</small></div></div><button className="theme-toggle" type="button" role="switch" aria-checked={theme==='dark'} aria-label="Dark mode" title={theme==='dark'?'Switch to light mode':'Switch to dark mode'} data-theme={theme} onClick={toggleTheme}><span className="theme-thumb" aria-hidden="true"/><span className="theme-icon sun-icon"><Sun size={18}/></span><span className="theme-icon moon-icon"><Moon size={17}/></span></button><form method="post" action={signOutUrl}><button type="submit" className="forecast-signout icon-button" aria-label="Sign out" title="Sign out"><LogOut size={18}/></button></form></div></header>
+    <header className="forecast-top" inert={tourOpen||welcomeOpen}><div className="brand"><span className="brand-icon"><Check size={24} strokeWidth={3.3}/></span><div>slotwise<span className="brand-dot">.</span><small>STUDENT ATTENDANCE</small></div></div><div className="forecast-header-right"><HeaderCalendar today={today} personalization={student.personalization}/><div className="forecast-account"><span className="forecast-avatar">{initials}</span><div><strong>{student.name}</strong><small>{student.niatId} · {student.level}{student.hallNumber?` · Hall ${student.hallNumber}`:""}</small></div></div><button className="theme-toggle" type="button" role="switch" aria-checked={theme==='dark'} aria-label="Dark mode" title={theme==='dark'?'Switch to light mode':'Switch to dark mode'} data-theme={theme} onClick={toggleTheme}><span className="theme-thumb" aria-hidden="true"/><span className="theme-icon sun-icon"><Sun size={18}/></span><span className="theme-icon moon-icon"><Moon size={17}/></span></button><form method="post" action={signOutUrl}><button type="submit" className="forecast-signout icon-button" aria-label="Sign out" title="Sign out"><LogOut size={18}/></button></form></div></header>
     <main className="forecast-content" inert={tourOpen||welcomeOpen}>
-      <div className="forecast-intro"><div><h1>Plan your <span>attendance.</span></h1><p>Know where you stand today. See what tomorrow could look like.</p></div><div className="forecast-rule"><CalendarCheck size={20}/><div><strong>8 slots per day</strong><span>Monday – Saturday</span></div></div></div>
+      <div className="forecast-intro"><div><h1>Plan your <span>attendance.</span></h1><p>Know where you stand today. See what tomorrow could look like.</p></div><div className="forecast-intro-tools"><div className="forecast-rule"><CalendarCheck size={20}/><div><strong>8 slots per day</strong><span>Monday – Saturday</span></div></div>{loadState==='ready'&&<DailyAttendance today={today} totals={totals} asOf={plan.asOf}/>}</div></div>
       {loadState!=='ready'?<GlassPanel className="forecast-section forecast-account-state"><h2>{loadState==='loading'?'Loading your attendance plan…':'Unable to load your attendance plan'}</h2>{loadState==='error'&&<><p role="alert">{loadError}</p><button className="primary" type="button" onClick={()=>void load()}>Try again</button></>}</GlassPanel>:<div className="forecast-layout">
         <fieldset disabled={busy} className="forecast-form-col">
           <GlassPanel className="forecast-section detail-panel"><div className="forecast-section-head"><span className="fc-section-icon"><ClipboardList size={22}/></span><div><h2>Enter the details</h2><p>Use your cumulative totals from the attendance portal.</p></div></div>
@@ -116,7 +117,7 @@ export default function AttendanceForecast({today,student,signOutUrl,initialCoun
       {tourNotice&&<p className="tour-sync-note" role="status">{tourNotice}</p>}
       <footer className="forecast-footer"><span><GraduationCap size={18}/> Slotwise · Attendance calculator</span><span>Your attendance is private to your account.</span></footer>
     </main>
-    {welcomeOpen&&loadState==='ready'&&<WelcomeIntro name={student.name} newUser={tourPending.current} onFinish={()=>finishWelcome()} onSkip={()=>finishWelcome(true)}/>}
+    {welcomeOpen&&loadState==='ready'&&<WelcomeIntro name={student.name} preferredName={student.personalization?.nickname} newUser={tourPending.current} onFinish={()=>finishWelcome()} onSkip={()=>finishWelcome(true)}/>}
     {tourOpen&&loadState==='ready'&&<BeginnerTour theme={theme} onFinish={finishTour} onStep={id=>{if(id==='leaves')selectMode('leave');if(id==='end')selectMode('end')}}/>}
   </div>
 }
