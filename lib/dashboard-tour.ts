@@ -40,3 +40,10 @@ export function mobileTourFocus(rect:TourRect,cardTop:number){
   const desiredTop=Math.max(top,top+(bottom-top-targetHeight)/2);
   return {scrollBy:rect.top-desiredTop,spotlightHeight:bottom};
 }
+
+// Older iOS WebKit needs an explicit boundary check in addition to CSS
+// overscroll-behavior; swipes at an explanation's edge never scroll the page.
+export function canScrollTourContent(scrollTop:number,clientHeight:number,scrollHeight:number,delta:number){
+  if(scrollHeight<=clientHeight+1)return false;
+  return delta>0?scrollTop+clientHeight<scrollHeight-1:delta<0?scrollTop>1:true;
+}

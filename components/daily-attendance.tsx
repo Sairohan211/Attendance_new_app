@@ -1,4 +1,5 @@
 "use client";
+import { HapticButton } from './haptic-button';
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarCheck, ChevronDown, Clock3 } from 'lucide-react';
 import { calculateDailyAttendance, dailyCampusStatus, scheduledCompleted, SLOT_END_TIMES_IST, type DailyBasis } from '../lib/daily-attendance';
@@ -30,11 +31,11 @@ export function DailyAttendance({today,totals,asOf}:{today:string;totals:Counts|
   const result=completed!==null&&attendedSoFar!==null&&missed!==null&&slots>0?calculateDailyAttendance(usableTotals,slots,completed,attendedSoFar,missed,basis):null;
   function setCompleted(value:number|null){setManual(value);setAttended(null);setAbsent(null)}
   return <div className="daily-attendance" data-open={open}>
-    <button type="button" className="daily-summary" aria-expanded={open} aria-controls="daily-attendance-details" onClick={()=>setOpen(v=>!v)}>
+    <HapticButton hapticLayout="block" type="button" className="daily-summary" aria-expanded={open} aria-controls="daily-attendance-details" onClick={()=>setOpen(v=>!v)}>
       <span className="daily-icon"><Clock3 size={18}/></span><span className="daily-summary-copy"><strong>Today's sessions</strong><small>{reason?'No sessions today':completed===null?'Set completed slots':`${completed} of ${slots} completed`}{live!==null&&manual===null&&!reason?' · Live':''}</small></span>
       <span className="daily-progress" aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} data-done={completed!==null&&i<completed} data-off={!slots}/>)}</span>
       <ChevronDown className="daily-chevron" size={16}/>
-    </button>
+    </HapticButton>
     {open&&<div id="daily-attendance-details" className="daily-details">
       {slots===0?<div className="daily-no-class"><CalendarCheck size={20}/><div><strong>{reason}</strong><small>There are no attendance slots to calculate today.</small></div></div>:<>
         <div className="daily-fields">
@@ -43,7 +44,7 @@ export function DailyAttendance({today,totals,asOf}:{today:string;totals:Counts|
           <label><span>Remaining to miss</span><select aria-label="Remaining slots to miss" disabled={completed===null} value={missed??''} onChange={e=>setAbsent(Number(e.target.value))}><option value="" disabled>Choose</option>{choices(remaining)}</select></label>
         </div>
         {live!==null&&manual!==null&&<button className="daily-text-button" type="button" onClick={()=>setCompleted(null)}>Use live session count</button>}
-        <div className="daily-action-row"><span>{completed===null?'Select completed slots.':`${remaining} slots remaining`}</span><button type="button" className="daily-absent" disabled={completed===null||remaining===0} onClick={()=>setAbsent(remaining)}>Mark rest absent <ArrowRight size={14}/></button></div>
+        <div className="daily-action-row"><span>{completed===null?'Select completed slots.':`${remaining} slots remaining`}</span><HapticButton type="button" className="daily-absent" disabled={completed===null||remaining===0} onClick={()=>setAbsent(remaining)}>Mark rest absent <ArrowRight size={14}/></HapticButton></div>
         <div className="daily-basis"><label>My entered totals <select value={basis} onChange={e=>setBasisOverride(e.target.value as DailyBasis)}><option value="includes-completed">Include today's completed slots</option><option value="before-today">Are before today's sessions</option></select></label></div>
         <div className="daily-results" aria-live="polite"><div><span>Today's attendance</span><strong>{result?pct(result.dailyPercentage):'—'}</strong><small>{result?`${result.daily.attended} / ${slots} slots`:'Complete the choices above'}</small></div><div><span>Total after today</span><strong>{result?pct(result.projectedPercentage):'—'}</strong><small>{result?.projected?`${result.projected.attended} / ${result.projected.assigned} slots`:'Use current slot totals below'}</small></div></div>
         <p className="daily-note"> {live===null?'Set completed slots manually until the timetable is available. ':''}This is a what-if calculation; it does not change your saved attendance. {result&&!result.projected&&totals?'Check the totals date and completed-slot counts.':''}</p>

@@ -297,3 +297,39 @@
   .dashboard-tour[data-layout=compact] .tour-demo{margin:7px 0;padding:7px}
   .dashboard-tour[data-layout=compact] .tour-progress{gap:2px}
 }
+
+/* The tour owns a stationary viewport. Only JS can move the dashboard scroll
+   box, so iOS touch swipes and rebound never move the content behind the mask. */
+html.slotwise-tour-locked,html.slotwise-tour-locked body{overflow:hidden!important;overscroll-behavior:none;scroll-behavior:auto!important;height:100%;width:100%}
+html.slotwise-tour-locked body{position:fixed;inset:0;margin:0}
+.forecast-shell[data-tour-scroll=true]{position:fixed!important;left:var(--tour-left,0px);top:var(--tour-top,0px);right:auto;bottom:auto;width:var(--tour-vw,100%);height:var(--tour-vh,100dvh);min-height:0!important;overflow:hidden!important;overscroll-behavior:none;touch-action:none;scroll-behavior:auto!important;overflow-anchor:none;padding-bottom:calc(var(--tour-vh,100dvh)*.72)!important}
+.dashboard-tour{overflow:hidden;overscroll-behavior:none;touch-action:auto}
+.dashboard-tour .tour-shade{touch-action:none;animation:none;-webkit-backdrop-filter:blur(5px) saturate(.7)}
+.dashboard-tour .tour-card{overscroll-behavior:contain;-webkit-backdrop-filter:blur(22px)}
+.dashboard-tour[data-layout=compact] .tour-card{bottom:max(8px,env(safe-area-inset-bottom));width:min(420px,calc(100% - 20px));overflow:hidden;animation:none}
+.dashboard-tour[data-layout=compact] .tour-card-copy{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.dashboard-tour[data-layout=compact] .tour-actions button{min-height:44px}
+.dashboard-tour[data-layout=compact] .tour-skip-inline{min-height:36px}
+.dashboard-tour[data-layout=compact] .tour-focus-ring{touch-action:none;box-shadow:0 0 0 2px var(--tour-glow),0 0 12px var(--tour-glow)}
+@media(max-height:520px){.dashboard-tour[data-layout=compact] .tour-card{padding:9px;gap:1px}.dashboard-tour[data-layout=compact] .tour-actions button{min-height:38px;padding:4px 12px}.dashboard-tour[data-layout=compact] .tour-card-top{gap:5px}}
+
+/* The native input is an actual physical tap target only on Apple touch
+   devices. It neither enters the accessibility tree nor alters the action. */
+.haptic-wrap{display:contents}
+.haptic-wrap[data-native=true]{position:relative;display:inline-grid;min-width:0;vertical-align:middle;border-radius:inherit}
+.haptic-wrap[data-native=true][data-haptic-layout=block]{display:grid;width:100%}
+.haptic-wrap[data-native=true][data-haptic-layout=grid]{display:grid;align-items:stretch;justify-items:stretch;min-width:0;min-height:0}
+.haptic-wrap[data-native=true]>.haptic-native-switch{position:absolute;inset:0;display:block;z-index:3;width:100%;height:100%;min-width:0;margin:0;padding:0;opacity:0;cursor:pointer;appearance:auto;-webkit-appearance:auto;clip-path:inset(0 round 10px);outline:none;font-size:16px;touch-action:manipulation}
+.haptic-wrap[data-native=true]>.haptic-native-switch:focus{outline:none}
+.haptic-wrap[data-native=true]:has(>.haptic-native-switch:active)>button:enabled{transform:scale(.97);filter:brightness(.95)}
+.haptic-wrap[data-native=true]:has(>.fc-save){margin-top:14px}
+.haptic-wrap[data-native=true]>.fc-save{margin-top:0}
+.haptic-wrap[data-native=true]:has(>.theme-toggle)>.haptic-native-switch{clip-path:inset(0 round 22px)}
+.haptic-wrap[data-native=true]:has(>.theme-toggle),.haptic-wrap[data-native=true]:has(>.tour-skip-inline){flex-shrink:0}
+.haptic-wrap[data-native=true]:has(>.tour-mini-calendar-trigger){display:grid;justify-self:end;margin-left:auto;width:max-content}
+.haptic-wrap[data-native=true]>.tour-mini-calendar-trigger{margin-left:0}
+.haptic-wrap[data-native=true]>.fc-day,.haptic-wrap[data-native=true]>.hc-day{width:100%;min-width:0}
+.haptic-wrap[data-native=true]>.hc-day{height:100%}
+@media(pointer:coarse){button:not(:disabled):active{filter:brightness(.96)}}
+@media(prefers-reduced-motion:reduce){.haptic-wrap[data-native=true]:has(>.haptic-native-switch:active)>button:enabled{transform:none}}
+.haptic-wrap[data-native=true]>.haptic-native-switch{background:initial;border:initial;box-shadow:none;transition:none}

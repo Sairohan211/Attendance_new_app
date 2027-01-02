@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TOUR_STEPS, compactTour, compactTourMaxHeight, mobileTourFocus, spotlightRect, tourCardPosition, tourStorageKey } from '../lib/dashboard-tour.ts';
+import { TOUR_STEPS, canScrollTourContent, compactTour, compactTourMaxHeight, mobileTourFocus, spotlightRect, tourCardPosition, tourStorageKey } from '../lib/dashboard-tour.ts';
 
 test('seven unique steps and per-account preference storage',()=>{
   assert.equal(TOUR_STEPS.length,7);
@@ -41,4 +41,15 @@ test('compact tour reserves a separate viewport area for its dock',()=>{
       if(targetHeight<=spotlightHeight-17)assert.ok(spot.bottom>=moved.bottom,'all of the target fits above the dock');
     }
   }
+});
+
+
+test('tour touch scrolling stays within the explanation, including rubber-band edges',()=>{
+  assert.equal(canScrollTourContent(0,220,220,40),false);
+  assert.equal(canScrollTourContent(0,160,260,-10),false);
+  assert.equal(canScrollTourContent(0,160,260,40),true);
+  assert.equal(canScrollTourContent(50,160,260,-10),true);
+  assert.equal(canScrollTourContent(100,160,260,10),false);
+  assert.equal(canScrollTourContent(100,160,260,-10),true);
+  assert.equal(canScrollTourContent(-3,160,260,-10),false);
 });

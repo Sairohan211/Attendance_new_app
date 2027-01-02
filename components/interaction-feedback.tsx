@@ -1,4 +1,5 @@
 "use client";
+import { HapticButton } from './haptic-button';
 import { useEffect, useState, useRef } from 'react';
 import { ArrowRight, CalendarDays, ChartNoAxesCombined, ClipboardList, Sparkles } from 'lucide-react';
 
@@ -42,8 +43,8 @@ export function WelcomeIntro({name,preferredName,newUser,onFinish,onSkip}:{name:
       <h2 id="welcome-title">{newUser?'Hi,':'Welcome back,'} <span className="welcome-name">{firstName}!</span></h2>
       <p id="welcome-description">{newUser?'Know where you stand, plan your days off, and see where your attendance is heading — all in one place.':'Pick up your attendance plan where you left off and make your next move with confidence.'}</p>
       {newUser&&<div className="welcome-features"><span><ClipboardList size={17}/> Track slots</span><span><CalendarDays size={17}/> Plan days off</span><span><ChartNoAxesCombined size={17}/> See ahead</span></div>}
-      <button autoFocus type="button" className="welcome-continue" onClick={onFinish}>{newUser?'Start the quick tour':'Open my dashboard'} <ArrowRight size={18}/></button>
-      {newUser&&<button type="button" className="welcome-skip" onClick={onSkip}>Skip tour</button>}
+      <HapticButton hapticLayout="block" autoFocus type="button" className="welcome-continue" onClick={onFinish}>{newUser?'Start the quick tour':'Open my dashboard'} <ArrowRight size={18}/></HapticButton>
+      {newUser&&<HapticButton type="button" className="welcome-skip" onClick={onSkip}>Skip tour</HapticButton>}
     </div>
   </div>
 }
