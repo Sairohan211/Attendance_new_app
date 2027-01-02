@@ -25,3 +25,17 @@ test('hover end date previews candidate, including Sunday endpoint',()=>{
   const r=previewForecast({assigned:80,attended:60},'2027-01-01','',[],[],'end','2027-01-03')!;
   assert.equal(r.futureAssigned,8);assert.equal(r.sundays,1);
 });
+import { CAMPUS_SCHEDULE, campusEntries, UNIVERSITY_HOLIDAYS } from '../lib/attendance-forecast.ts';
+test('student-provided 2027 dates include inclusive ranges and distinct overlaps',()=>{
+  assert.equal(CAMPUS_SCHEDULE.filter(x=>x.kind==='exam').length,2);
+  assert.equal(UNIVERSITY_HOLIDAYS.filter(x=>x.name==='Sankranti holidays').length,8);
+  assert.deepEqual(campusEntries('2027-03-06').map(x=>x.name),['Mid-2 examination','Maha Shivaratri']);
+  assert.deepEqual(campusEntries('2027-03-10').map(x=>x.kind),['exam','holiday']);
+  assert.equal(campusEntries('2027-01-25')[0].name,'Mid-1 examination');
+  assert.equal(campusEntries('2027-01-27').length,0);
+});
+test('exam days still assign slots; overlapping holidays and Sundays skip slots once',()=>{
+  const r=calculateForecast({attended:320,assigned:400},'2027-03-02','2027-03-12',['2027-03-06','2027-03-08'],UNIVERSITY_HOLIDAYS)!;
+  assert.equal(r.workingDays,7);assert.equal(r.sundays,1);assert.equal(r.holidayDays,2);assert.equal(r.leaveDays,1);
+  assert.deepEqual(r.projected,{attended:368,assigned:456});
+});

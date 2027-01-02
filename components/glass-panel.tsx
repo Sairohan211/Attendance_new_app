@@ -16,7 +16,7 @@ export function GlassPanel({children,className='',tilt=false,label}:{children:Re
       const c=current.current,t=target.current;
       c.x+=(t.x-c.x)*.21;c.y+=(t.y-c.y)*.21;
       el.style.setProperty('--spot-x',`${c.x*100}%`);el.style.setProperty('--spot-y',`${c.y*100}%`);
-      if(tilt){el.style.setProperty('--tilt-x',`${(.5-c.y)*2}deg`);el.style.setProperty('--tilt-y',`${(c.x-.5)*2.8}deg`)}
+      if(tilt){el.style.setProperty('--tilt-x',`${(.5-c.y)*6}deg`);el.style.setProperty('--tilt-y',`${(c.x-.5)*7.2}deg`)}
       if(Math.abs(c.x-t.x)+Math.abs(c.y-t.y)>.001)frame.current=requestAnimationFrame(tick);else frame.current=0;
     }
     frame.current=requestAnimationFrame(tick);

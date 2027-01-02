@@ -8,12 +8,12 @@ import { CalendarCheck, Check, GraduationCap, ShieldCheck } from "lucide-react";
 type RecordDay={date:string;slots:("P"|"A"|"N"|"")[]};
 type Profile={name:string;email:string|null;niatId:string;hallNumber:string|null;level:"Junior"|"Senior";target:number;openingAssigned:number;openingAttended:number};
 type Data={profile:Profile|null;records:RecordDay[]};
-type Props={user:{email:string;name:string}|null;signInUrl:string;signOutUrl:string;authError?:string};
+type Props={user:{email:string;name:string}|null;signInUrl:string;signOutUrl:string;authError?:string;signedIn?:boolean};
 const indiaToday=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 function Brand(){return <div className="brand"><span className="brand-icon"><Check size={24} strokeWidth={3.5}/></span><div>slotwise<span className="brand-dot">.</span><small>STUDENT ATTENDANCE</small></div></div>}
 function AuthArt(){return <section className="auth-art"><Brand/><div className="auth-art-body"><div className="eyebrow light"><span className="pulse"/> YOUR ATTENDANCE, SIMPLIFIED</div><h1>Make every<br/>slot <em>count.</em></h1><p>Know where you stand, plan ahead, and stay on track throughout your semester.</p><div className="art-card"><div className="art-card-header"><span><CalendarCheck size={19}/> Weekly attendance</span><span className="art-pill">EXAMPLE</span></div><div className="art-value">87.5<span>%</span><span className="art-trend">Above target</span></div><div className="art-bars">{[8,7,6,8,7,6].map((v,i)=><div key={i}><div className="art-bar"><div style={{height:v/8*100+"%"}}/></div><span>{["M","T","W","T","F","S"][i]}</span></div>)}</div><div className="art-footer"><span>42 slots attended</span><span>48 assigned</span></div></div></div><div className="art-bottom"><ShieldCheck size={18}/> Your records belong to you.</div></section>}
 function AuthShell({children}:{children:React.ReactNode}){return <main className="auth-layout"><AuthArt/><section className="auth-main"><div className="mobile-brand"><Brand/></div>{children}<footer className="auth-footer">Slotwise · Personal attendance tracker</footer></section></main>}
-export default function AttendanceApp({user,signInUrl,signOutUrl,authError}:Props){
+export default function AttendanceApp({user,signInUrl,signOutUrl,authError,signedIn}:Props){
  const [data,setData]=useState<Data>({profile:null,records:[]});
  const [loading,setLoading]=useState(!!user),[loadError,setLoadError]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  const [name,setName]=useState(user?.name||""),[niatId,setNiatId]=useState(""),[hallNumber,setHallNumber]=useState("");
@@ -28,5 +28,5 @@ export default function AttendanceApp({user,signInUrl,signOutUrl,authError}:Prop
  const today=indiaToday();
  const legacy=data.records.reduce((a,r)=>({attended:a.attended+r.slots.filter(s=>s==="P").length,assigned:a.assigned+r.slots.filter(s=>s==="P"||s==="A").length}),{attended:profile.openingAttended,assigned:profile.openingAssigned});
  const lastDate=data.records.reduce((latest,r)=>r.date>latest?r.date:latest,"");
- return <AttendanceForecast today={today} student={{name:profile.name,niatId:profile.niatId,level:profile.level,hallNumber:profile.hallNumber}} signOutUrl={signOutUrl} initialCounts={legacy} initialAsOf={lastDate||today}/>;
+ return <AttendanceForecast signedIn={signedIn} today={today} student={{name:profile.name,niatId:profile.niatId,level:profile.level,hallNumber:profile.hallNumber}} signOutUrl={signOutUrl} initialCounts={legacy} initialAsOf={lastDate||today}/>;
 }

@@ -1,10 +1,6 @@
 export const SLOTS_PER_DAY = 8;
 export type Counts = { attended: number; assigned: number };
 export type Holiday = { date: string; name: string };
-// Populate with the NIAT holiday list after the university confirms the dates.
-export const UNIVERSITY_HOLIDAYS: readonly Holiday[] = [];
-// Campus events are informational only. Add confirmed dates here, without changing attendance calculations.
-export const UNIVERSITY_EVENTS: readonly Holiday[] = [];
 export const dateKey = (date: Date) => date.toISOString().slice(0, 10);
 export const dateObject = (date: string) => new Date(`${date}T12:00:00Z`);
 export function validDate(date: unknown): date is string {
@@ -18,6 +14,31 @@ export function addDays(date: string, days: number) {
 export function isSunday(date: string) { return dateObject(date).getUTCDay() === 0; }
 export function formatDate(date: string, options: Intl.DateTimeFormatOptions) {
   return new Intl.DateTimeFormat('en-IN', { ...options, timeZone: 'UTC' }).format(dateObject(date));
+}
+// Student-provided planning dates, not an official university calendar.
+export type CampusPeriod = { start:string; end:string; name:string; kind:'holiday'|'exam'|'event' };
+const holiday = (start:string,name:string,end=start):CampusPeriod => ({start,end,name,kind:'holiday'});
+const exam = (start:string,end:string,name:string):CampusPeriod => ({start,end,name,kind:'exam'});
+export const CAMPUS_SCHEDULE:readonly CampusPeriod[] = [
+  holiday('2027-01-09','Sankranti holidays','2027-01-16'),
+  exam('2027-01-18','2027-01-25','Mid-1 examination'),
+  holiday('2027-01-26','Republic Day'),
+  exam('2027-03-03','2027-03-12','Mid-2 examination'),
+  holiday('2027-03-06','Maha Shivaratri'),
+  holiday('2027-03-10','Ramzan / Eid ul-Fitr'),
+  holiday('2027-03-22','Holi'),
+  holiday('2027-03-26','Good Friday'),
+  holiday('2027-04-07','Ugadi'),
+  holiday('2027-04-14','Ambedkar Jayanti'),
+  holiday('2027-04-15','Ram Navami'),
+];
+export const UNIVERSITY_HOLIDAYS:readonly Holiday[] = CAMPUS_SCHEDULE.filter(p=>p.kind==='holiday').flatMap(p=>{
+  const days:Holiday[]=[];for(let date=p.start;date<=p.end;date=addDays(date,1))days.push({date,name:p.name});return days;
+});
+export const campusEntries = (date:string) => CAMPUS_SCHEDULE.filter(p=>p.start<=date&&p.end>=date);
+export function periodLabel(p:CampusPeriod) {
+  const fmt=(date:string)=>formatDate(date,{day:'numeric',month:'short'});
+  return p.start===p.end?fmt(p.start):p.start.slice(0,7)===p.end.slice(0,7)?`${dateObject(p.start).getUTCDate()}–${fmt(p.end)}`:`${fmt(p.start)} – ${fmt(p.end)}`;
 }
 export function parseTotals(attended: string, assigned: string): Counts | null {
   if (!/^\d+$/.test(attended) || !/^\d+$/.test(assigned)) return null;

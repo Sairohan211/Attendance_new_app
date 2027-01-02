@@ -1,0 +1,103 @@
+/* A single palette for the unofficial planning schedule. */
+.glass-experience{--exam:#167cbd;--exam-bg:#d9effb;--exam-ink:#135c89;--exam-edge:#4fafd4a8;--campus-card:linear-gradient(125deg,#f6fbffb8,#e6edffc9);--campus-edge:#87bfe296}
+.glass-experience[data-theme=dark]{--exam:#79cafa;--exam-bg:#163852;--exam-ink:#a6dbfa;--exam-edge:#64b9ea75;--campus-card:linear-gradient(125deg,#23374bba,#243048bb);--campus-edge:#76c9f04d}
+.glass-experience .fc-day.fc-exam:not(.fc-holiday):not(.fc-leave):not(.fc-end),.hc-day[data-exam=true]:not([data-holiday=true]):not([data-today=true]){background:var(--exam-bg);border-color:var(--exam-edge);color:var(--exam-ink)}
+.glass-experience .fc-day.fc-holiday,.glass-experience .fc-day.fc-holiday.fc-exam{border-color:#d4a6509c}
+.glass-experience .fc-day.fc-holiday.fc-end{background:linear-gradient(138deg,#8182df,var(--end-bg) 62%,#6b56b7);color:white;border-color:var(--end-edge)}
+button.hc-day{appearance:none;background:transparent;font-family:inherit;color:inherit;cursor:pointer;width:100%;padding:0}
+.hc-day[data-campus=true],.fc-day[data-campus=true]{position:relative;isolation:isolate}
+.hc-day[data-inspected=true],.glass-experience .fc-day[data-inspected=true]{outline:1px solid var(--exam-edge);outline-offset:1px;box-shadow:0 0 0 3px #67b6e219}
+.hc-day[data-campus=true]:is(:hover,:focus-visible),.fc-day[data-campus=true]:is(:hover,:focus-visible){animation:campus-edge-glow 1.4s ease-out both}
+@keyframes campus-edge-glow{0%{box-shadow:0 0 0 0 #85d0ff00}30%{box-shadow:0 0 0 2px #83d4fbc4,0 0 13px #7dbcf64d}100%{box-shadow:0 0 0 1px var(--exam-edge)}}
+.campus-cell-markers{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);display:flex;gap:3px;pointer-events:none}
+.campus-cell-markers b,.hc-exam-dot{display:block;width:5px;height:5px;border-radius:50%;background:var(--exam)}
+.campus-cell-markers b[data-kind=holiday]{background:#e3a53b}
+.campus-cell-markers b[data-kind=event]{background:var(--event)}
+.fc-end .campus-cell-markers b,.fc-leave .campus-cell-markers b,.hc-day[data-today=true] .campus-cell-markers b{outline:1px solid #ffffffba}
+.fc-day.fc-end[data-campus=true] .fc-date-marker,.fc-day.fc-leave[data-campus=true] .fc-date-marker{position:absolute;top:2px;right:2px}
+.fc-day[aria-disabled=true]{cursor:default}
+.fc-dot.exam,.hc-exam-dot{background:var(--exam)}
+.fc-dot.event{background:var(--event)}
+.hc-exam-dot{width:7px;height:7px;flex-shrink:0}
+.campus-date-detail{min-height:106px;margin-top:10px;display:grid;align-items:stretch;color:var(--muted)}
+.campus-date-card,.campus-detail-idle{padding:10px 11px;border:1px solid var(--divider);border-radius:13px;background:var(--campus-card)}
+.campus-detail-idle{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.73rem;text-align:center;opacity:.8;background:transparent;border-style:dashed}
+.campus-date-card{position:relative;border-color:var(--campus-edge);box-shadow:0 4px 12px #4d91ca16;animation:campus-card-in .36s cubic-bezier(.18,.72,.2,1) both;display:grid;align-content:start;gap:5px}
+@keyframes campus-card-in{from{opacity:.35;transform:translateY(3px);box-shadow:0 0 0 2px #85caff70}to{opacity:1;transform:translateY(0);box-shadow:0 4px 12px #4d91ca16}}
+.campus-detail-date{font-size:.66rem;letter-spacing:.05em;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.campus-detail-row{display:flex;align-items:center;gap:8px;min-width:0}
+.campus-detail-icon{display:grid;place-items:center;flex-shrink:0;width:27px;height:27px;border-radius:8px;background:var(--exam-bg);color:var(--exam-ink)}
+.campus-detail-row[data-kind=holiday] .campus-detail-icon{background:var(--holiday-bg);color:var(--holiday-ink)}
+.campus-detail-row strong,.campus-detail-row small{display:block;line-height:1.25}
+.campus-detail-row strong{font-size:.79rem;color:var(--ink)}
+.campus-detail-row small{font-size:.65rem;color:var(--muted);margin-top:1px}
+.hc-legend+.campus-date-detail{margin:0 0 12px}
+.hc-events .campus-disclaimer{font-size:.69rem;margin:0 0 9px;line-height:1.3;color:var(--muted)}
+.hc-events li>span{flex-shrink:0;font-variant-numeric:tabular-nums;font-size:.73rem}
+.hc-events li strong{font-size:.78rem;line-height:1.25}
+.fc-holidays li strong{display:flex;gap:6px;align-items:center}
+.fc-holidays li span{white-space:nowrap}
+.fc-holidays li[data-kind=exam] strong{color:var(--exam-ink)}
+.campus-schedule-note,.fc-schedule-notice{color:var(--muted);font-size:.74rem;line-height:1.5;margin:12px 0 0}
+.fc-schedule-notice{border-radius:10px;border:1px solid var(--campus-edge);padding:9px;background:var(--campus-card)}
+.tour-mini-calendar [data-kind=exam]{background:#4eaedf48;color:var(--tour-ink)}
+.tour-mini-calendar-legend span+span i{background:#52b5e8}
+
+/* A friendly sign-in transition; the application stays usable as soon as it finishes. */
+.welcome-overlay{position:fixed;z-index:15000;inset:0;display:grid;place-items:center;padding:18px;background:#151c3d70;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);animation:welcome-fade .28s ease both}
+.welcome-card{position:relative;width:min(100%,390px);overflow:hidden;text-align:center;padding:34px 24px 26px;color:#f8faff;border-radius:30px;border:1px solid #ffffff54;background:radial-gradient(ellipse at 88% 5%,#8393d06e,transparent 58%),radial-gradient(ellipse at 8% 100%,#379d9d56,transparent 62%),linear-gradient(145deg,#293252ed,#1f2544f0);box-shadow:0 23px 80px #080e3055,inset 0 1px 1px #ffffff32;animation:welcome-arrive .66s cubic-bezier(.16,1,.3,1) both}
+@keyframes welcome-fade{from{opacity:0}to{opacity:1}}
+@keyframes welcome-arrive{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+.welcome-emblem{position:relative;width:82px;height:82px;margin:0 auto 22px;display:grid;place-items:center}
+.welcome-emblem>span{display:grid;place-items:center;width:58px;height:58px;border-radius:20px;color:#263953;background:linear-gradient(140deg,#d6fb91,#91dfc5);box-shadow:0 8px 28px #95eabf66,inset 0 1px 2px #fff;animation:welcome-emblem-in .7s .1s cubic-bezier(.2,1.35,.3,1) both}
+@keyframes welcome-emblem-in{from{transform:scale(.5) rotate(-15deg);opacity:0}to{transform:none;opacity:1}}
+.welcome-orbit{position:absolute;inset:1px;border:1px solid #d7efff40;border-radius:50%;box-shadow:0 0 0 10px #8d9de215;animation:welcome-orbit-in 1.4s ease-out both}
+@keyframes welcome-orbit-in{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+.welcome-sparkle{position:absolute;right:-2px;top:2px;color:#d8f8ab;filter:drop-shadow(0 0 7px #b5edac);animation:welcome-emblem-in .7s .28s both}
+.welcome-card .welcome-kicker{font-size:.66rem;letter-spacing:.19em;font-weight:740;color:#c3e6cf;margin:0 0 9px}
+.welcome-card h2{margin:0;font-size:clamp(1.8rem,7vw,2.6rem);line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere}
+.welcome-card h2 span{display:inline-block;transform-origin:bottom right;animation:welcome-wave .7s .48s ease-in-out 2}
+@keyframes welcome-wave{0%,100%{transform:rotate(0)}45%{transform:rotate(18deg)}70%{transform:rotate(-8deg)}}
+.welcome-card p:not(.welcome-kicker){color:#d5ddf0;font-size:.94rem;margin:12px 0 22px}
+.welcome-continue{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border:1px solid #ffffff42;border-radius:13px;background:#ffffff1c;color:white;font:inherit;font-weight:690;transition:transform .18s,background .18s}
+.welcome-continue:hover{background:#ffffff2c}.welcome-continue:active{transform:scale(.96)}
+.welcome-progress{position:absolute;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#9ddfc4,#c6e986,#ba9ef9);transform-origin:left;animation:welcome-timer 3s linear forwards}
+@keyframes welcome-timer{to{transform:scaleX(0)}}
+@media(max-width:380px){.welcome-card{padding:27px 19px 23px}.welcome-emblem{margin-bottom:17px}}
+
+/* Calculation: an accurate number reveal, followed by a quiet focus halo. */
+.glass-experience .fr-number .fr-animated-digits{font-size:1em;letter-spacing:inherit;font-variant-numeric:tabular-nums}
+.interaction-sr-only{position:absolute!important;width:1px!important;height:1px!important;white-space:nowrap!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important}
+.forecast-result-flash{inset:-3px;border:1px solid #a9b2ff;border-radius:24px;animation:forecast-result-focus 12s ease-out both;pointer-events:none}
+@keyframes forecast-result-focus{0%{opacity:0;box-shadow:0 0 0 0 #9b91ff00}5%{opacity:1;box-shadow:0 0 0 3px #b9afff99,0 0 24px #9d96f48c}13%{opacity:.8;box-shadow:0 0 0 2px #a9b2ff88,0 0 15px #9d96f450}75%{opacity:.6;box-shadow:0 0 0 1px #a9b2ff77,0 0 10px #9d96f430}100%{opacity:0;box-shadow:0 0 0 0 #9b91ff00}}
+.fr-hero[data-revealing=true] .fr-dial{animation:prediction-dial-reveal .95s cubic-bezier(.18,.77,.22,1) both}
+@keyframes prediction-dial-reveal{0%{transform:scale(.88);opacity:.45;filter:saturate(.7)}65%{transform:scale(1.04);opacity:1;filter:saturate(1.3)}100%{transform:scale(1);filter:none}}
+.fc-calculate[data-calculating=true]{background-size:200% 100%;animation:calculate-sheen .36s ease-in-out both}
+@keyframes calculate-sheen{from{background-position:0 0}to{background-position:100% 0}}
+.forecast-result-tip{display:flex;gap:7px;align-items:center;color:#e3ecf7;font-size:.76rem;line-height:1.4;margin:13px 0 0;padding:9px 10px;border:1px solid #ffffff28;border-radius:11px;background:#ffffff12}
+.forecast-result-tip svg{color:#c4e8b4;flex-shrink:0}
+@media(pointer:coarse){
+  .glass-experience button:not(:disabled):not([aria-disabled=true]):active,.auth-button:active{transform:scale(.965);filter:brightness(1.12);transition:transform .085s ease,filter .085s ease}
+  .glass-experience button,.auth-button{-webkit-tap-highlight-color:transparent}
+}
+@media(max-width:420px){
+  .campus-date-detail{min-height:104px}
+  .campus-detail-idle{font-size:.68rem}
+  .campus-detail-row strong{font-size:.75rem}
+  .campus-detail-row small{font-size:.61rem}
+  .hc-legend+.campus-date-detail{margin-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){.welcome-progress{display:none}.forecast-result-flash{animation:none!important;box-shadow:none;opacity:1}.welcome-overlay,.welcome-card,.welcome-emblem>span{animation:none!important}}
+/* Exam tint must win over the green selected forecast range. */
+.glass-experience .fc-day.fc-in-range.fc-exam:not(.fc-leave):not(.fc-holiday):not(.fc-sunday):not(.fc-end){background:var(--exam-bg);border-color:var(--exam-edge);color:var(--exam-ink)}
+.fc-day[data-inspect-only=true]{cursor:pointer}
+@media(max-width:360px){
+  .glass-experience .forecast-top{padding-inline:9px;gap:5px}
+  .glass-experience .forecast-top .brand{gap:5px;font-size:1.25rem}
+  .glass-experience .forecast-top .brand-icon{width:31px;height:31px}
+  .glass-experience .forecast-top .brand small{font-size:.45rem;letter-spacing:.075em}
+  .glass-experience .forecast-header-right{gap:4px}
+  .glass-experience .theme-toggle{width:59px;height:32px}
+  .glass-experience .header-calendar-trigger{width:27px}
+  .glass-experience .forecast-top .sign-out{padding:0}
+}

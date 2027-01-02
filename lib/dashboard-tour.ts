@@ -5,7 +5,7 @@ export const TOUR_STEPS=[
   {id:'end',title:'Choose your horizon',description:'Choose Select End Date and tap the last day of your forecast.',accent:'purple'},
   {id:'prediction',title:'Peek into your future',description:'Tap Calculate my attendance to jump to your forecast.',accent:'blue'},
   {id:'save',title:'Save it, come back anytime',description:'Save your plan to find it on your next login.',accent:'aqua'},
-  {id:'calendar',title:'Your campus calendar',description:'Hover or tap the header calendar to see holidays and campus events.',accent:'amber'},
+  {id:'calendar',title:'Your campus calendar',description:'Hover or tap the header calendar to see holidays and provisional exam dates.',accent:'amber'},
 ] as const;
 export type TourStepId=typeof TOUR_STEPS[number]['id'];
 export function tourStorageKey(accountId:string){return `slotwise-tour-v1-${accountId}`}
