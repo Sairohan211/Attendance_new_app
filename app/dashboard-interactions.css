@@ -205,3 +205,95 @@
 @media(max-width:790px){.header-calendar-trigger span,.header-date-chevron{display:none}.header-calendar-trigger{padding:7px;width:34px;height:34px;justify-content:center}.planning-help-popover{left:auto;right:-25px;transform-origin:top right}}
 @media(max-width:420px){.header-calendar-popover{padding:16px}.header-calendar-popover[data-open=true],.header-calendar-positioner[data-open=true] .header-calendar-glass{border-radius:23px}.hc-grid{gap:3px}.hc-day{min-height:40px;font-size:.9rem}.hc-navigation{font-size:1.05rem;margin:13px 0 10px}.hc-legend{gap:12px;font-size:.74rem;margin:15px 0 10px}.hc-title{font-size:.8rem}.glass-experience .forecast-account{display:none}.glass-experience .forecast-header-right{gap:7px}.header-calendar-trigger{width:30px;height:32px}.planning-help-popover{right:-30px;width:270px}.tour-card{padding:16px}.tour-skip{right:12px;top:10px}.tour-card h2{font-size:1.22rem}.tour-card p{font-size:.84rem}}
 @media(prefers-reduced-motion:reduce){.dashboard-tour *, .dashboard-popover,.dashboard-popover *,.header-calendar-positioner,.header-calendar-positioner *{animation:none!important;transition:none!important}}
+
+/* A mobile tour is a real split layout: the spotlight has its own space above
+   the compact, scrollable explanation sheet. The two never cover each other. */
+.dashboard-tour[data-layout=compact]{bottom:auto;touch-action:auto}
+.dashboard-tour[data-layout=compact] .tour-shade{touch-action:none}
+.dashboard-tour[data-layout=compact] .tour-focus-ring{border-radius:13px;box-shadow:0 0 0 2px var(--tour-glow),0 0 15px var(--tour-glow)}
+.dashboard-tour[data-layout=compact] .tour-card{
+  left:50%;bottom:max(10px,env(safe-area-inset-bottom));top:auto;
+  transform:translateX(-50%);width:min(420px,calc(100% - 20px));
+  display:flex;flex-direction:column;gap:0;padding:12px;border-radius:20px;
+  overflow:hidden;animation:tour-dock-in .25s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 -5px 30px #090b243d,inset 0 1px 0 #ffffff4a;
+}
+@keyframes tour-dock-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translateX(-50%)}}
+.dashboard-tour[data-layout=compact] .tour-card-top{gap:7px;flex-shrink:0}
+.dashboard-tour[data-layout=compact] .tour-spark{width:31px;height:31px;border-radius:10px;flex-shrink:0}
+.dashboard-tour[data-layout=compact] .tour-spark svg{width:17px;height:17px}
+.dashboard-tour[data-layout=compact] .tour-card-top>div:nth-child(2){gap:0;font-size:.63rem}
+.dashboard-tour[data-layout=compact] .tour-card-top strong{font-size:.7rem}
+.dashboard-tour[data-layout=compact] .tour-progress{gap:3px;margin-left:3px;min-width:0}
+.dashboard-tour[data-layout=compact] .tour-progress i{height:3px}
+.dashboard-tour[data-layout=compact] .tour-progress i[data-current=true]{height:6px}
+.tour-skip-inline{display:flex;align-items:center;gap:3px;color:var(--tour-sub);background:transparent;border:1px solid var(--tour-demo-edge);padding:5px 6px;border-radius:10px;font:inherit;font-size:.69rem;font-weight:670;min-height:32px;white-space:nowrap;flex-shrink:0}
+.tour-skip-inline:hover{background:var(--tour-demo-control)}
+.dashboard-tour[data-layout=compact] .tour-card-copy{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 2px;touch-action:pan-y}
+.dashboard-tour[data-layout=compact] .tour-card h2{font-size:1.1rem;line-height:1.2;margin:9px 0 4px;letter-spacing:-.035em}
+.dashboard-tour[data-layout=compact] .tour-card p{font-size:.78rem;line-height:1.4}
+.dashboard-tour[data-layout=compact] .tour-demo{margin:8px 0 8px;padding:8px;border-radius:12px}
+.dashboard-tour[data-layout=compact] .tour-demo-label{margin-bottom:5px;font-size:.62rem}
+.dashboard-tour[data-layout=compact] .tour-mini-totals{gap:6px}
+.dashboard-tour[data-layout=compact] .tour-mini-totals>div{padding:6px 8px;gap:1px;border-radius:10px}
+.dashboard-tour[data-layout=compact] .tour-mini-totals strong{font-size:1.32rem}
+.dashboard-tour[data-layout=compact] .tour-mini-totals span:first-child{font-size:.66rem}
+.dashboard-tour[data-layout=compact] .tour-mini-ring{width:48px;height:48px}
+.dashboard-tour[data-layout=compact] .tour-mini-ring::before{inset:4px}
+.dashboard-tour[data-layout=compact] .tour-mini-ring>span{font-size:1.05rem}
+.dashboard-tour[data-layout=compact] .tour-current-visual{gap:9px}
+.dashboard-tour[data-layout=compact] .tour-current-visual strong{font-size:1.02rem}
+.dashboard-tour[data-layout=compact] .tour-current-visual>div:last-child{gap:1px}
+.dashboard-tour[data-layout=compact] .tour-example-meter{height:4px;margin-top:2px}
+.dashboard-tour[data-layout=compact] .tour-mini-dates{gap:5px}
+.dashboard-tour[data-layout=compact] .tour-mini-dates button{padding:4px 3px;gap:0;min-height:44px;border-radius:9px}
+.dashboard-tour[data-layout=compact] .tour-mini-dates strong{font-size:1rem}
+.dashboard-tour[data-layout=compact] .tour-date-blank{height:11px}
+.dashboard-tour[data-layout=compact] .tour-demo-result{margin-top:5px;font-size:.68rem}
+.dashboard-tour[data-layout=compact] .tour-predict-numbers strong{font-size:1.35rem}
+.dashboard-tour[data-layout=compact] .tour-predict-numbers>span{gap:1px}
+.dashboard-tour[data-layout=compact] .tour-demo-choice{margin-top:5px;padding:2px}
+.dashboard-tour[data-layout=compact] .tour-demo-choice button{min-height:32px;padding:4px 3px}
+.dashboard-tour[data-layout=compact] .tour-save-visual{padding:3px 2px;gap:9px}
+.dashboard-tour[data-layout=compact] .tour-cloud-icon{width:46px;height:44px;border-radius:13px}
+.dashboard-tour[data-layout=compact] .tour-cloud-icon>svg{width:24px}
+.dashboard-tour[data-layout=compact] .tour-cloud-icon>span{width:19px;height:19px}
+.dashboard-tour[data-layout=compact] .tour-save-visual strong{font-size:1rem}
+.dashboard-tour[data-layout=compact] .tour-mini-calendar{min-height:93px}
+.dashboard-tour[data-layout=compact] .tour-mini-calendar-trigger{padding:3px 7px;min-height:28px}
+.dashboard-tour[data-layout=compact] .tour-mini-calendar-body{padding:6px 6px 0}
+.dashboard-tour[data-layout=compact] .tour-mini-calendar[data-open=true] .tour-mini-calendar-glass{top:29px;height:64px;animation:none}
+.dashboard-tour[data-layout=compact] .tour-mini-calendar-body>div{line-height:1.2}
+.dashboard-tour[data-layout=compact] .tour-actions{flex-shrink:0;gap:10px;padding-top:2px}
+.dashboard-tour[data-layout=compact] .tour-actions button{min-height:40px;padding:7px 12px;font-size:.78rem;border-radius:11px}
+.dashboard-tour[data-layout=compact] .tour-next{min-width:94px}
+.dashboard-tour[data-layout=compact] button:focus-visible{outline-offset:1px}
+
+/* Keep live calculations, but provide an explicit route to the result. */
+.fc-calculate-area{margin-top:16px}
+.fc-calculate{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:12px 15px;border:1px solid #ffffff35;border-radius:14px;background:linear-gradient(115deg,#6b56c0,#4d68b8 60%,#357e8a);color:#fff;font:inherit;font-size:.89rem;font-weight:720;text-align:left;box-shadow:0 6px 18px #635db63d,inset 0 1px 0 #ffffff43;transition:transform .24s ease,box-shadow .25s ease}
+.fc-calculate span{flex:1}
+.fc-calculate-arrow{margin-left:auto;transition:transform .25s ease}
+.fc-calculate:disabled{opacity:.55;box-shadow:none}
+.fc-calculate:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 24px #635db65c}
+.fc-calculate:hover:not(:disabled) .fc-calculate-arrow{transform:translateX(3px)}
+.fc-calculate:active:not(:disabled){transform:scale(.98)}
+.fc-calculate-hint{color:var(--muted);margin:7px 2px 0;font-size:.73rem;line-height:1.35}
+.forecast-prediction-anchor{position:relative;min-width:0;scroll-margin-top:16px;border-radius:21px;outline:none}
+.forecast-prediction-anchor:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+.forecast-result-flash{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;animation:forecast-result-highlight 1.1s .3s ease-out both}
+@keyframes forecast-result-highlight{0%{opacity:0;box-shadow:0 0 0 0 #9c8df0}30%{opacity:.85;box-shadow:0 0 0 3px #b9afff,0 0 24px #a08cef80}100%{opacity:0;box-shadow:0 0 0 0 #9c8df000}}
+@media(max-width:790px){.fc-calculate-arrow{transform:rotate(90deg)}.fc-calculate:hover:not(:disabled) .fc-calculate-arrow{transform:rotate(90deg) translateX(3px)}.fc-calculate{min-height:50px}}
+@media(prefers-reduced-motion:reduce){.forecast-result-flash{animation:none}.fc-calculate,.fc-calculate-arrow{transition:none}}
+/* Give the Save button near the document bottom enough scroll clearance
+   during the tutorial only; no blank space remains after Done or Skip. */
+@media(max-width:790px),(max-height:500px){
+  .forecast-shell[data-tour-open=true]{padding-bottom:55dvh}
+}
+@media(max-width:340px){
+  .dashboard-tour[data-layout=compact] .tour-card{padding:10px}
+  .dashboard-tour[data-layout=compact] .tour-card h2{font-size:1.06rem;margin-top:7px}
+  .dashboard-tour[data-layout=compact] .tour-card p{line-height:1.35}
+  .dashboard-tour[data-layout=compact] .tour-demo{margin:7px 0;padding:7px}
+  .dashboard-tour[data-layout=compact] .tour-progress{gap:2px}
+}
